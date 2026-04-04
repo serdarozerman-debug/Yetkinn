@@ -1,0 +1,126 @@
+import { auth } from "../../../../auth";
+import { redirect } from "next/navigation";
+import { prisma } from "@yetkinn/database";
+import Link from "next/link";
+
+async function getApprovedCoaches() {
+  try {
+    return await prisma.coachMentorProfile.findMany({
+      where: { status: "APPROVED" },
+      include: {
+        user: { select: { firstName: true, lastName: true, email: true, lastLoginAt: true } },
+        _count: { select: { sessions: true } },
+      },
+      orderBy: { averageRating: "desc" },
+      take: 100,
+    });
+  } catch {
+    return [];
+  }
+}
+
+const ICF_BADGE: Record<string, string> = {
+  ACC: "bg-blue-100 text-blue-700",
+  PCC: "bg-purple-100 text-purple-700",
+  MCC: "bg-emerald-100 text-emerald-700",
+  NONE: "bg-gray-100 text-gray-500",
+};
+
+export default async function AdminCoachesPage() {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "ADMIN") redirect("/");
+
+  const coaches = await getApprovedCoaches();
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <nav className="bg-gray-900 text-white px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <span className="text-lg font-bold text-blue-400">Yetkinn Admin</span>
+          <span className="text-gray-500">|</span>
+          <Link href="/admin/applications" className="text-sm text-gray-400 hover:text-blue-400">Başvurular</Link>
+          <Link href="/admin/users" className="text-sm text-gray-400 hover:text-blue-400">Kullanıcılar</Link>
+          <Link href="/admin/coaches" className="text-sm hover:text-blue-400">Koçlar</Link>
+          <Link href="/admin/reports" className="text-sm text-gray-400 hover:text-blue-400">Raporlar</Link>
+        </div>
+        <Link href="/dashboard" className="text-sm text-gray-400 hover:text-white">← Platforma Dön</Link>
+      </nav>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-gray-900">Koç & Mentor Yönetimi</h1>
+          <span className="text-sm text-gray-500">{coaches.length} onaylı koç/mentor</span>
+        </div>
+
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          {coaches.length === 0 ? (
+            <div className="text-center py-12 text-gray-400">
+              <p>Henüz onaylı koç/mentor yok</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-50 border-b border-gray-200">
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Koç/Mentor</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Tür</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">ICF</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Puan</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Seans</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Fiyat</th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-gray-500">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {coaches.map((coach) => (
+                    <tr key={coach.id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-4 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-sm font-bold">
+                            {coach.user.firstName[0]}
+                          </div>
+                          <div>
+                            <p className="font-medium text-gray-900 text-sm">{coach.user.firstName} {coach.user.lastName}</p>
+                            <p className="text-xs text-gray-400">{coach.user.email}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-4">
+                        <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">{coach.type}</span>
+                      </td>
+                      <td className="px-4 py-4">
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${ICF_BADGE[coach.icfLevel] ?? "bg-gray-100"}`}>
+                          {coach.icfLevel}
+                          {coach.icfCertificateVerified && " ✓"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="flex items-center gap-1">
+                          <span className="text-yellow-400 text-xs">★</span>
+                          <span className="text-sm text-gray-700">{Number(coach.averageRating).toFixed(1)}</span>
+                          <span className="text-xs text-gray-400">({coach.reviewCount})</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 text-sm text-gray-700">{coach._count.sessions}</td>
+                      <td className="px-4 py-4 text-sm text-gray-700">
+                        {Number(coach.sessionPrice).toLocaleString("tr-TR")} {coach.currency}
+                      </td>
+                      <td className="px-4 py-4 text-right">
+                        <Link
+                          href={`/coach/${coach.id}`}
+                          className="text-xs text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors"
+                        >
+                          Profil
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

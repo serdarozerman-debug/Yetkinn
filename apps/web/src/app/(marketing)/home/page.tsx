@@ -173,6 +173,158 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Featured Coaches Section */}
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900">En Çok Tercih Edilen Koçlar</h2>
+              <p className="mt-2 text-gray-500">Danışanlarımızın en çok güvendiği uzmanlar</p>
+            </div>
+            <Link href="/explore?sortBy=popular" className="text-blue-600 hover:underline text-sm font-medium">
+              Tümünü Gör →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {featuredCoaches.map((coach) => (
+              <Link
+                key={coach.slug}
+                href={`/explore?sortBy=popular&type=${coach.type}`}
+                className="group bg-white rounded-2xl border border-gray-200 p-5 hover:shadow-lg hover:border-blue-200 transition-all"
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-white text-xl font-bold">
+                    {coach.initials}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-gray-900 text-sm">{coach.name}</p>
+                    <div className="flex items-center gap-1">
+                      <span className="text-yellow-400 text-xs">★</span>
+                      <span className="text-xs text-gray-600">{coach.rating}</span>
+                      <span className="text-xs text-gray-400">({coach.reviews})</span>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-xs text-blue-600 font-medium mb-1">{coach.specialization}</p>
+                <p className="text-xs text-gray-500 line-clamp-2 mb-3">{coach.bio}</p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
+                      ICF {coach.icfLevel}
+                    </span>
+                  </div>
+                  <span className="text-sm font-semibold text-gray-900">{coach.price}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Categorized coaches section */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-gray-900">Kategoriye Göre Öne Çıkan Koçlar</h2>
+            <p className="mt-3 text-gray-500">İhtiyacınıza göre uzman koç/mentorlar</p>
+          </div>
+          <div className="space-y-8">
+            {categoryHighlights.map((cat) => (
+              <div key={cat.slug} className="">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl">{cat.icon}</span>
+                    <h3 className="text-lg font-bold text-gray-900">{cat.label}</h3>
+                  </div>
+                  <Link
+                    href={`/explore?specialization=${cat.slug}`}
+                    className="text-blue-600 hover:underline text-sm font-medium"
+                  >
+                    Tümünü Gör →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {cat.coaches.map((c) => (
+                    <div key={c.name} className="bg-gray-50 rounded-xl p-4 border border-gray-100 hover:bg-blue-50 hover:border-blue-200 transition-all cursor-pointer">
+                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold mb-2">
+                        {c.name[0]}
+                      </div>
+                      <p className="font-medium text-gray-900 text-sm truncate">{c.name}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{c.title}</p>
+                      <div className="flex items-center gap-1 mt-1">
+                        <span className="text-yellow-400 text-xs">★</span>
+                        <span className="text-xs text-gray-600">{c.rating}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Group Training Section */}
+      <section className="py-20 bg-gradient-to-br from-indigo-50 to-purple-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 bg-indigo-100 text-indigo-800 rounded-full px-4 py-1.5 mb-4 text-sm font-medium">
+              🎓 Toplu Eğitimler — Yeni!
+            </div>
+            <h2 className="text-3xl font-bold text-gray-900">Koçlardan Toplu Eğitimler</h2>
+            <p className="mt-3 text-gray-500 max-w-xl mx-auto">
+              Grup workshop ve eğitimleriyle hem daha uygun fiyata hem de topluluk içinde öğrenin
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {groupWorkshops.map((w) => (
+              <div key={w.title} className="bg-white rounded-2xl border border-indigo-100 overflow-hidden hover:shadow-lg transition-shadow">
+                <div className={`h-24 ${w.gradient} flex items-center justify-center text-4xl`}>
+                  {w.emoji}
+                </div>
+                <div className="p-5">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">{w.category}</span>
+                    <span className="text-xs text-gray-400">{w.date}</span>
+                  </div>
+                  <h3 className="font-bold text-gray-900 mb-1">{w.title}</h3>
+                  <p className="text-xs text-gray-500 mb-3">{w.instructor} · {w.duration}</p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1 text-xs text-gray-500">
+                      <span>👥</span>
+                      <span>{w.participants}/{w.maxParticipants} katılımcı</span>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-gray-900 text-sm">{w.price}</p>
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-indigo-500 rounded-full"
+                        style={{ width: `${(w.participants / w.maxParticipants) * 100}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-gray-400 mt-1">{w.maxParticipants - w.participants} yer kaldı</p>
+                  </div>
+                  <Link
+                    href="/explore"
+                    className="mt-3 block w-full text-center bg-indigo-600 text-white py-2 rounded-lg text-xs font-medium hover:bg-indigo-700 transition-colors"
+                  >
+                    Yerime Ayır
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="text-center mt-8">
+            <Link href="/explore" className="text-indigo-600 hover:underline font-medium">
+              Tüm Toplu Eğitimleri Gör →
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-20 bg-blue-600 text-white">
         <div className="max-w-3xl mx-auto px-4 text-center">
@@ -244,4 +396,130 @@ const icfLevels = [
   { name: "ACC", hours: "100 seans saati", progress: 75 },
   { name: "PCC", hours: "500 seans saati", progress: 45 },
   { name: "MCC", hours: "2500 seans saati", progress: 20 },
+];
+
+const featuredCoaches = [
+  {
+    slug: "dr-mehmet",
+    name: "Dr. Mehmet Yıldız",
+    initials: "M",
+    type: "COACH",
+    specialization: "Kariyer Koçluğu",
+    bio: "Kurumsal liderlik ve kariyer geçişlerinde uzman. 500+ danışanla çalıştı.",
+    icfLevel: "PCC",
+    rating: "4.9",
+    reviews: "127",
+    price: "1.200 ₺",
+  },
+  {
+    slug: "ayse-kara",
+    name: "Ayşe Kara",
+    initials: "A",
+    type: "COACH",
+    specialization: "Liderlik Koçluğu",
+    bio: "Yönetici koçluğu ve ekip dinamikleri alanında 8 yıl deneyim.",
+    icfLevel: "ACC",
+    rating: "4.8",
+    reviews: "89",
+    price: "900 ₺",
+  },
+  {
+    slug: "emre-sahin",
+    name: "Emre Şahin",
+    initials: "E",
+    type: "MENTOR",
+    specialization: "Girişimcilik Mentorlüğü",
+    bio: "3 başarılı startup kurucusu. Girişimcilere gerçek deneyim aktarıyor.",
+    icfLevel: "ACC",
+    rating: "4.9",
+    reviews: "64",
+    price: "1.000 ₺",
+  },
+  {
+    slug: "zeynep-yilmaz",
+    name: "Zeynep Yılmaz",
+    initials: "Z",
+    type: "COACH",
+    specialization: "Yaşam Koçluğu",
+    bio: "Kişisel dönüşüm ve özgüven geliştirme odaklı deneyimli koç.",
+    icfLevel: "PCC",
+    rating: "4.7",
+    reviews: "103",
+    price: "850 ₺",
+  },
+];
+
+const categoryHighlights = [
+  {
+    slug: "career",
+    label: "Kariyer Koçluğu",
+    icon: "💼",
+    coaches: [
+      { name: "Dr. Mehmet Y.", title: "PCC Koç · 12 yıl", rating: "4.9" },
+      { name: "Fatma A.", title: "ACC Koç · 5 yıl", rating: "4.7" },
+      { name: "Can D.", title: "PCC Koç · 8 yıl", rating: "4.8" },
+      { name: "Selin B.", title: "ACC Koç · 4 yıl", rating: "4.6" },
+    ],
+  },
+  {
+    slug: "leadership",
+    label: "Liderlik & Yöneticilik",
+    icon: "🎯",
+    coaches: [
+      { name: "Ayşe K.", title: "ACC Koç · 8 yıl", rating: "4.8" },
+      { name: "Murat E.", title: "PCC Koç · 10 yıl", rating: "4.9" },
+      { name: "Gülşen T.", title: "MCC Koç · 15 yıl", rating: "5.0" },
+      { name: "Berk Y.", title: "ACC Koç · 6 yıl", rating: "4.7" },
+    ],
+  },
+  {
+    slug: "startup",
+    label: "Girişimcilik Mentorlüğü",
+    icon: "🚀",
+    coaches: [
+      { name: "Emre Ş.", title: "Mentor · 3 exit", rating: "4.9" },
+      { name: "Deniz A.", title: "Mentor · VC deneyimi", rating: "4.8" },
+      { name: "Yağmur K.", title: "Mentor · SaaS uzmanı", rating: "4.7" },
+      { name: "Kemal B.", title: "Mentor · Teknik kurucu", rating: "4.6" },
+    ],
+  },
+];
+
+const groupWorkshops = [
+  {
+    title: "Liderlik Becerileri Bootcamp",
+    category: "Liderlik",
+    emoji: "🎯",
+    gradient: "bg-gradient-to-br from-blue-100 to-indigo-100",
+    instructor: "Ayşe Kara, PCC",
+    duration: "4 haftalık program",
+    date: "15 Nisan 2026",
+    participants: 18,
+    maxParticipants: 25,
+    price: "2.400 ₺",
+  },
+  {
+    title: "Kariyer Planlama Workshop",
+    category: "Kariyer",
+    emoji: "💼",
+    gradient: "bg-gradient-to-br from-emerald-100 to-teal-100",
+    instructor: "Dr. Mehmet Yıldız, PCC",
+    duration: "2 saatlik online",
+    date: "20 Nisan 2026",
+    participants: 31,
+    maxParticipants: 40,
+    price: "750 ₺",
+  },
+  {
+    title: "Girişimci Mindoşçu Geliştirme",
+    category: "Girişimcilik",
+    emoji: "🚀",
+    gradient: "bg-gradient-to-br from-orange-100 to-yellow-100",
+    instructor: "Emre Şahin, Mentor",
+    duration: "3 haftalık program",
+    date: "25 Nisan 2026",
+    participants: 12,
+    maxParticipants: 20,
+    price: "1.800 ₺",
+  },
 ];
