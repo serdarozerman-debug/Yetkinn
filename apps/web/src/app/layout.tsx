@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: {
+    default: "Yetkinn — Koçluk ve Mentorluk Platformu",
+    template: "%s | Yetkinn",
+  },
+  description:
+    "ICF sertifikalı koçlar ve deneyimli mentorlarla tanışın. Kariyer, liderlik ve kişisel gelişim için en iyi koçluk platformu.",
+  keywords: ["koçluk", "mentorluk", "ICF", "kariyer koçluğu", "liderlik"],
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    url: "https://yetkinn.com",
+    siteName: "Yetkinn",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="tr">
+      <body className={inter.className}>{children}</body>
+    </html>
+  );
+}

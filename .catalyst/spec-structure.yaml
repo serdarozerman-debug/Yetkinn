@@ -1,0 +1,71 @@
+# Yetkinn — Catalyst Spec Structure
+# Single source of truth for spec organization
+
+spec_root: .catalyst/specs
+main_dir: .catalyst/main
+
+# Allowed files per spec folder (STRICT ALLOWLIST)
+allowed_files:
+  - spec.md       # Owner: Scribe — Requirements + YAML frontmatter
+  - research.md   # Owner: Scribe — Compiled research findings
+  - tasks.md      # Owner: Forger — Build DAG + progress
+  - validation.md # Owner: Arbiter — Test results
+  - handoff.md    # Owner: Arbiter — Human-readable summary
+  - assets/       # Owner: Any — Images, diagrams
+  - references/   # Owner: Any — Screenshots, evidence
+
+# Forbidden patterns
+forbidden:
+  - README.md
+  - notes.md
+  - implementation/
+  - "*.tmp"
+
+# Spec frontmatter schema
+frontmatter:
+  required:
+    - spec       # YYYY-MM-DD-slug
+    - status     # draft | in-progress | validating | complete
+    - domain     # auth | payments | ui | api | database | etc
+  optional:
+    - provides   # What this spec creates
+    - requires   # Specs this depends on
+    - affects    # Specs this impacts
+    - patterns_established  # Reusable patterns created (filled during build)
+    - key_files             # Important files created/modified (filled during build)
+    - key_decisions         # Major choices made (filled during build)
+
+# Agent assignments
+agents:
+  orchestrators:
+    - catalyst      # Spec shaping
+    - forge-master  # Build orchestration
+    - arbiter       # Validation orchestration
+  seekers:
+    - oracle        # Requirement elicitation
+    - scribe        # Documentation management
+    - seer          # Codebase analysis
+    - scout         # Web research
+    - surveyor      # UI/UX research
+  builders:
+    - forger        # Task breakdown
+    - alchemist     # Database schema + migrations
+    - smith         # Backend API + services
+    - shaper        # Frontend components + pages
+    - necromancer   # ML/AI features
+  guardians:
+    - enforcer      # Test writing (TDD)
+    - sentinel      # E2E testing
+    - inquisitor    # Code review + linting
+    - watcher       # Security audits
+
+# Domain routing (for context assembly)
+domain_routing:
+  auth: [auth, authentication, protected, user]
+  api: [api, backend, routes, endpoints]
+  ui: [ui, frontend, components, pages]
+  admin: [admin, dashboard, management]
+  database: [database, db, models, schema]
+  payments: [payments, billing, subscription]
+  sessions: [sessions, booking, calendar, video]
+  notifications: [notifications, sms, email, push]

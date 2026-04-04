@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "Yetkinn",
+    "slug": "yetkinn",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#2563EB"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yetkinn.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow Yetkinn to access camera for profile photo.",
+        "NSPhotoLibraryUsageDescription": "Allow Yetkinn to access photos for profile photo.",
+        "NSFaceIDUsageDescription": "Allow Yetkinn to use Face ID for secure login."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#2563EB"
+      },
+      "package": "com.yetkinn.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#2563EB"
+        }
+      ]
+    ],
+    "scheme": "yetkinn",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

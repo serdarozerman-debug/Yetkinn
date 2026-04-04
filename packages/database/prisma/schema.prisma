@@ -1,0 +1,441 @@
+// ============================================================
+// YETKINN — Prisma Database Schema
+// Based on PRD data models
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum UserRole {
+  USER
+  COACH
+  MENTOR
+  ADMIN
+  CORPORATE_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum ProfileType {
+  COACH
+  MENTOR
+  BOTH
+}
+
+enum IcfLevel {
+  ACC
+  PCC
+  MCC
+  NONE
+}
+
+enum ProfileStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum SessionType {
+  SINGLE
+  PACKAGE
+}
+
+enum MeetingPlatform {
+  GOOGLE_MEET
+  ZOOM
+}
+
+enum SessionStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum PaymentType {
+  SESSION
+  PACKAGE
+  SUBSCRIPTION
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  REFUNDED
+  FAILED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+enum ReviewStatus {
+  VISIBLE
+  HIDDEN
+  REPORTED
+}
+
+enum NotificationType {
+  SMS
+  EMAIL
+  PUSH
+}
+
+enum CancellationBy {
+  USER
+  COACH_MENTOR
+  ADMIN
+}
+
+// ============================================================
+// MODELS
+// ============================================================
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  phone             String?    @unique
+  passwordHash      String?
+  firstName         String
+  lastName          String
+  avatarUrl         String?
+  role              UserRole   @default(USER)
+  language          String     @default("tr")
+  timezone          String     @default("Europe/Istanbul")
+  country           String     @default("TR")
+  onboardingAnswers Json?
+  status            UserStatus @default(ACTIVE)
+  emailVerifiedAt   DateTime?
+  phoneVerifiedAt   DateTime?
+  lastLoginAt       DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  // Relations
+  coachMentorProfile  CoachMentorProfile?
+  sessionsAsUser      Session[]            @relation("SessionUser")
+  bookings            Booking[]
+  payments            Payment[]
+  reviewsGiven        Review[]             @relation("ReviewGiver")
+  reviewsReceived     Review[]             @relation("ReviewReceiver")
+  messagesSent        Message[]            @relation("MessageSender")
+  messagesReceived    Message[]            @relation("MessageReceiver")
+  notifications       Notification[]
+  corporateAccount    CorporateAccount?    @relation("CorporateAdmin")
+  corporateEmployee   CorporateEmployee?
+  accounts            OAuthAccount[]
+
+  @@index([email])
+  @@index([phone])
+  @@index([role])
+  @@index([status])
+  @@map("users")
+}
+
+model OAuthAccount {
+  id                String  @id @default(cuid())
+  userId            String
+  provider          String  // google | apple
+  providerAccountId String
+  accessToken       String?
+  refreshToken      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+model CoachMentorProfile {
+  id                       String        @id @default(cuid())
+  userId                   String        @unique
+  type                     ProfileType
+  bio                      String?
+  introVideoUrl            String?
+  specializations          String[]
+  icfLevel                 IcfLevel      @default(NONE)
+  icfCertificateUrl        String?
+  icfCertificateVerified   Boolean       @default(false)
+  icfCertificateExpiresAt  DateTime?
+  experienceYears          Int           @default(0)
+  sessionPrice             Decimal       @db.Decimal(10, 2)
+  currency                 String        @default("TRY")
+  offersFreefIntro         Boolean       @default(false)
+  totalSessions            Int           @default(0)
+  totalHours               Decimal       @default(0) @db.Decimal(10, 2)
+  averageRating            Decimal       @default(0) @db.Decimal(3, 2)
+  reviewCount              Int           @default(0)
+  availabilitySchedule     Json?
+  monthlySubscriptionStatus SubscriptionStatus?
+  status                   ProfileStatus @default(PENDING)
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @updatedAt
+
+  // Relations
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions      Session[]      @relation("SessionCoach")
+  packages      Package[]
+  subscription  Subscription?
+
+  @@index([type])
+  @@index([status])
+  @@index([icfLevel])
+  @@index([averageRating])
+  @@index([sessionPrice])
+  @@map("coach_mentor_profiles")
+}
+
+model Session {
+  id                 String          @id @default(cuid())
+  coachMentorId      String
+  userId             String
+  type               SessionType     @default(SINGLE)
+  packageId          String?
+  scheduledAt        DateTime
+  durationMinutes    Int             @default(50)
+  meetingPlatform    MeetingPlatform @default(GOOGLE_MEET)
+  meetingLink        String?
+  status             SessionStatus   @default(SCHEDULED)
+  price              Decimal         @db.Decimal(10, 2)
+  commissionAmount   Decimal         @db.Decimal(10, 2)
+  coachPayout        Decimal         @db.Decimal(10, 2)
+  cancellationReason String?
+  cancelledBy        CancellationBy?
+  cancelledAt        DateTime?
+  icfLogged          Boolean         @default(false)
+  notes              String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  // Relations
+  coachMentor CoachMentorProfile @relation("SessionCoach", fields: [coachMentorId], references: [id])
+  user        User               @relation("SessionUser", fields: [userId], references: [id])
+  package     Package?           @relation(fields: [packageId], references: [id])
+  booking     Booking?
+  reviews     Review[]
+  payment     Payment?
+
+  @@index([coachMentorId])
+  @@index([userId])
+  @@index([scheduledAt])
+  @@index([status])
+  @@map("sessions")
+}
+
+model Package {
+  id                 String   @id @default(cuid())
+  coachMentorId      String
+  sessionCount       Int      // 4, 8, 12
+  totalPrice         Decimal  @db.Decimal(10, 2)
+  discountPercentage Decimal  @db.Decimal(5, 2)
+  sessionsUsed       Int      @default(0)
+  sessionsRemaining  Int
+  status             String   @default("active") // active | completed | expired
+  expiresAt          DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  // Relations
+  coachMentor CoachMentorProfile @relation(fields: [coachMentorId], references: [id])
+  sessions    Session[]
+
+  @@index([coachMentorId])
+  @@map("packages")
+}
+
+model Booking {
+  id                String        @id @default(cuid())
+  sessionId         String        @unique
+  userId            String
+  paymentId         String?       @unique
+  status            BookingStatus @default(PENDING)
+  reminderSent24h   Boolean       @default(false)
+  reminderSent1h    Boolean       @default(false)
+  reminderSent15m   Boolean       @default(false)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  // Relations
+  session Session @relation(fields: [sessionId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+  payment Payment? @relation(fields: [paymentId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@map("bookings")
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  userId                String
+  amount                Decimal       @db.Decimal(10, 2)
+  currency              String        @default("TRY")
+  type                  PaymentType
+  paymentMethod         String?
+  paymentProviderId     String?       // iyzico/stripe reference
+  paymentProvider       String?       // iyzico | stripe
+  status                PaymentStatus @default(PENDING)
+  refundAmount          Decimal?      @db.Decimal(10, 2)
+  refundReason          String?
+  refundedAt            DateTime?
+  invoiceUrl            String?
+  metadata              Json?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  // Relations
+  user    User     @relation(fields: [userId], references: [id])
+  session Session? @relation(fields: [id], references: [id])
+  booking Booking?
+
+  @@index([userId])
+  @@index([status])
+  @@index([type])
+  @@map("payments")
+}
+
+model Subscription {
+  id                  String             @id @default(cuid())
+  coachMentorId       String             @unique
+  planId              String
+  amount              Decimal            @db.Decimal(10, 2)
+  currency            String             @default("TRY")
+  billingCycle        String             @default("monthly")
+  status              SubscriptionStatus @default(ACTIVE)
+  currentPeriodStart  DateTime
+  currentPeriodEnd    DateTime
+  cancelledAt         DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  // Relations
+  coachMentor CoachMentorProfile @relation(fields: [coachMentorId], references: [id])
+
+  @@index([status])
+  @@map("subscriptions")
+}
+
+model Review {
+  id          String       @id @default(cuid())
+  sessionId   String
+  reviewerId  String
+  revieweeId  String
+  rating      Int          // 1-5
+  comment     String?
+  response    String?      // coach/mentor reply
+  status      ReviewStatus @default(VISIBLE)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relations
+  session  Session @relation(fields: [sessionId], references: [id])
+  reviewer User    @relation("ReviewGiver", fields: [reviewerId], references: [id])
+  reviewee User    @relation("ReviewReceiver", fields: [revieweeId], references: [id])
+
+  @@unique([sessionId, reviewerId])
+  @@index([revieweeId])
+  @@index([rating])
+  @@index([status])
+  @@map("reviews")
+}
+
+model CorporateAccount {
+  id              String   @id @default(cuid())
+  companyName     String
+  taxId           String   @unique
+  adminUserId     String   @unique
+  totalBudget     Decimal  @db.Decimal(12, 2)
+  usedBudget      Decimal  @default(0) @db.Decimal(12, 2)
+  employeeCount   Int      @default(0)
+  approvedCoachIds String[]
+  status          String   @default("active")
+  contractStart   DateTime
+  contractEnd     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  admin     User                @relation("CorporateAdmin", fields: [adminUserId], references: [id])
+  employees CorporateEmployee[]
+
+  @@index([status])
+  @@map("corporate_accounts")
+}
+
+model CorporateEmployee {
+  id                 String   @id @default(cuid())
+  corporateAccountId String
+  userId             String   @unique
+  allocatedBudget    Decimal  @default(0) @db.Decimal(10, 2)
+  usedBudget         Decimal  @default(0) @db.Decimal(10, 2)
+  createdAt          DateTime @default(now())
+
+  // Relations
+  corporateAccount CorporateAccount @relation(fields: [corporateAccountId], references: [id])
+  user             User             @relation(fields: [userId], references: [id])
+
+  @@index([corporateAccountId])
+  @@map("corporate_employees")
+}
+
+model Message {
+  id         String    @id @default(cuid())
+  senderId   String
+  receiverId String
+  content    String
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  // Relations
+  sender   User @relation("MessageSender", fields: [senderId], references: [id])
+  receiver User @relation("MessageReceiver", fields: [receiverId], references: [id])
+
+  @@index([senderId, receiverId])
+  @@index([receiverId, readAt])
+  @@map("messages")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, readAt])
+  @@index([type])
+  @@map("notifications")
+}
