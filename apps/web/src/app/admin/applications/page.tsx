@@ -1,4 +1,4 @@
-import { auth } from "../../../auth";
+import { auth } from "../../../../auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
@@ -160,7 +160,7 @@ function ApproveRejectButtons({ profileId, icfLevel }: { profileId: string; icfL
         action={async () => {
           "use server";
           // Server action: approve
-          const { auth: serverAuth } = await import("../../../auth");
+          const { auth: serverAuth } = await import("../../../../auth");
           const session = await serverAuth();
           if (!session?.user) return;
           await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/admin/applications`, {
@@ -184,7 +184,7 @@ function ApproveRejectButtons({ profileId, icfLevel }: { profileId: string; icfL
       <form
         action={async () => {
           "use server";
-          const { auth: serverAuth } = await import("../../../auth");
+          const { auth: serverAuth } = await import("../../../../auth");
           const session = await serverAuth();
           if (!session?.user) return;
           await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/admin/applications`, {

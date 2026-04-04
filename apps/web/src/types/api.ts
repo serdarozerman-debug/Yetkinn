@@ -93,10 +93,19 @@ export interface CoachMentorListItem {
   status: ProfileStatus;
 }
 
+export interface CoachPackage {
+  id: string;
+  sessionCount: number;
+  totalPrice: number;
+  discountPercentage: number;
+}
+
 export interface CoachMentorDetail extends CoachMentorListItem {
   introVideoUrl: string | null;
   availabilitySchedule: AvailabilitySchedule | null;
   recentReviews: ReviewItem[];
+  packages: CoachPackage[];
+  timezone?: string;
 }
 
 export interface AvailabilitySchedule {
