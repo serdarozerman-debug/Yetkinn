@@ -87,14 +87,34 @@ db-foundation
 
 ## Current Session
 
-**Phase:** Complete — All P0 features shipped
-**Last commit:** 1216b90 feat: add all missing subpages, admin panels, and coach/client dashboards
-**Total:** 45+ pages, 25+ API routes, TypeScript clean
+**Phase:** Complete — All features shipped + dev server verified
+**Dev server:** ✅ Running on http://localhost:3000
+**Admin panel:** ✅ http://localhost:3000/admin/applications (login: admin@yetkinn.com / admin123!)
+**Verified:** /home (200), /auth/login (200), /admin/applications (302 → login redirect)
+
+### Post-Deployment Fixes (latest session)
+
+| Fix | Files | Notes |
+|-----|-------|-------|
+| SessionProvider SSG fix | `components/dynamic-providers.tsx`, `components/providers.tsx` | Lazy import via `useEffect` to prevent null-React in build workers |
+| Navbar SSG fix | `components/shared/Navbar.tsx`, `components/shared/NavAuthButtons.tsx` | `next/dynamic({ ssr:false })` for auth buttons |
+| Route group layouts | `(dashboard)/layout.tsx`, `(main)/layout.tsx` | `force-dynamic` — prevents SSG of auth-dependent pages |
+| Auth layout | `(auth)/layout.tsx` | Added `force-dynamic` + fixed syntax error |
+| `/auth/error` page | `(auth)/auth/error/page.tsx` | Auto-redirects ADMIN role to `/admin/applications` |
+| `not-found.tsx` | `app/not-found.tsx` | Custom 404 with `force-dynamic` |
+| Pages Router `_error` | `pages/_error.tsx` | Minimal error page bypasses App Router layout in SSG |
+| `@types/react` conflict | `package.json` (root) | Pinned `@types/react@^19.2.14` to overwrite hoisted v18 |
+| `typeRoots` | `apps/web/tsconfig.json` | Web app's own `node_modules/@types` takes precedence |
+| `serverExternalPackages` | `apps/web/next.config.ts` | Externalize Prisma from SSR bundle |
+| `packages/shared/tsconfig.json` | `packages/shared/tsconfig.json` | Scoped to own `src/` — no longer picks up web app files |
+| macOS duplicate files | `.gitignore` + deleted | Removed all `* 2.tsx/ts/js` Finder copies |
+| `useParams` null-safe | `book/page.tsx`, `analysis/page.tsx`, `review/page.tsx` | `params?.id ?? ""` pattern |
+| `useSearchParams` null-safe | `login/page.tsx`, `reset-password/page.tsx` | Optional chaining `searchParams?.get(...)` |
 
 ## Decisions
 
 - **Monorepo** — Turborepo for shared types/db between web and mobile
-- **NextAuth v5** — Auth.js v5 beta, best Next.js 15 App Router compatibility
+- **NextAuth v5** — Auth.js v5 beta.30 (not beta.25 — types/react@18 conflict)
 - **Route groups** — (marketing), (auth), (main), (dashboard) for layout separation
 - **SHA256 password hashing** — Used `crypto.createHash` (no bcrypt dependency needed)
 - **Zod everywhere** — All inputs validated with Zod, shared between client and server
@@ -102,3 +122,6 @@ db-foundation
 - **2FA via TOTP** — Compatible with Google Authenticator, Authy; SMS fallback via Netgsm
 - **Favorites in localStorage** — No DB model needed for MVP; easy to migrate to Prisma later
 - **Corporate B2B** — CORPORATE_ADMIN role gates corporate dashboard; invite flow via email
+- **SSG strategy** — Marketing pages static; auth/dashboard/main groups force-dynamic (auth-dependent)
+- **SessionProvider pattern** — Lazy imported via useEffect to avoid null-React in Next.js 15 build workers
+- **NavAuthButtons** — Separate component loaded with `dynamic({ ssr: false })` from Navbar

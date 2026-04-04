@@ -24,7 +24,8 @@ function getNextDays(count: number): Date[] {
 }
 
 export default function BookPage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id ?? "";
   const router = useRouter();
   const { data: session } = useSession();
 

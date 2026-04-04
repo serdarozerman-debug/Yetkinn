@@ -1,11 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 
+// Dynamically import auth buttons — prevents next-auth/react module-level
+// code from running in Next.js 15 SSG build workers (where React is null).
+const NavAuthButtons = dynamic(
+  () => import("./NavAuthButtons").then((m) => m.NavAuthButtons),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex items-center gap-3">
+        <Link href="/auth/login" className="text-gray-600 hover:text-gray-900 font-medium transition-colors">Giriş Yap</Link>
+        <Link href="/auth/register" className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors text-sm">Kayıt Ol</Link>
+      </div>
+    ),
+  }
+);
+
+const NavAuthButtonsMobile = dynamic(
+  () => import("./NavAuthButtons").then((m) => ({ default: (p: { mobile?: boolean }) => <m.NavAuthButtons {...p} /> })),
+  {
+    ssr: false,
+    loading: () => (
+      <>
+        <Link href="/auth/login" className="text-gray-600 hover:text-gray-900 font-medium">Giriş Yap</Link>
+        <Link href="/auth/register" className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-center">Kayıt Ol</Link>
+      </>
+    ),
+  }
+);
+
 export function Navbar() {
-  const { data: session } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -31,42 +58,7 @@ export function Navbar() {
             >
               Hakkımızda
             </Link>
-            {session?.user ? (
-              <>
-                <Link
-                  href="/dashboard"
-                  className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
-                >
-                  Dashboard
-                </Link>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm text-gray-600">
-                    {session.user.firstName}
-                  </span>
-                  <button
-                    onClick={() => signOut({ callbackUrl: "/" })}
-                    className="text-sm text-red-500 hover:text-red-700 transition-colors"
-                  >
-                    Çıkış
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="flex items-center gap-3">
-                <Link
-                  href="/auth/login"
-                  className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
-                >
-                  Giriş Yap
-                </Link>
-                <Link
-                  href="/auth/register"
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors text-sm"
-                >
-                  Kayıt Ol
-                </Link>
-              </div>
-            )}
+            <NavAuthButtons />
           </div>
 
           {/* Mobile menu button */}
@@ -94,31 +86,7 @@ export function Navbar() {
             <Link href="/about" className="text-gray-600 hover:text-gray-900 font-medium">
               Hakkımızda
             </Link>
-            {session?.user ? (
-              <>
-                <Link href="/dashboard" className="text-gray-600 hover:text-gray-900 font-medium">
-                  Dashboard
-                </Link>
-                <button
-                  onClick={() => signOut({ callbackUrl: "/" })}
-                  className="text-left text-red-500 font-medium"
-                >
-                  Çıkış Yap
-                </button>
-              </>
-            ) : (
-              <>
-                <Link href="/auth/login" className="text-gray-600 hover:text-gray-900 font-medium">
-                  Giriş Yap
-                </Link>
-                <Link
-                  href="/auth/register"
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-center"
-                >
-                  Kayıt Ol
-                </Link>
-              </>
-            )}
+            <NavAuthButtonsMobile mobile />
           </div>
         )}
       </div>

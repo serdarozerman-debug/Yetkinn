@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 
 export default function SessionAnalysisPage() {
-  const { id: sessionId } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const sessionId = params?.id ?? "";
   const { data: authSession } = useSession();
   const [notes, setNotes] = useState("");
   const [analysis, setAnalysis] = useState<any>(null);

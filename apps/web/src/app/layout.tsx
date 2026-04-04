@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { SessionProvider } from "next-auth/react";
-import { auth } from "../../auth";
+import { DynamicProviders } from "@/components/dynamic-providers";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"] });
@@ -22,18 +21,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
   return (
     <html lang="tr">
       <body className={inter.className}>
-        <SessionProvider session={session}>
+        <DynamicProviders>
           {children}
-        </SessionProvider>
+        </DynamicProviders>
       </body>
     </html>
   );

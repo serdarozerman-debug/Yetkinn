@@ -5,7 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function SessionReviewPage() {
-  const { id: sessionId } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const sessionId = params?.id ?? "";
   const router = useRouter();
 
   const [session, setSession] = useState<any>(null);

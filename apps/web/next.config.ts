@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@yetkinn/shared", "@yetkinn/database"],
+  serverExternalPackages: ["@prisma/client", "prisma", "next-auth", "@auth/core"],
   images: {
     remotePatterns: [
       {
