@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import type { CoachMentorDetail } from "@/types/api";
 import { SPECIALIZATION_LABELS } from "@yetkinn/shared";
 import { Navbar } from "@/components/shared/Navbar";
-import { SessionProvider } from "next-auth/react";
 
 interface CoachProfilePageProps {
   params: Promise<{ id: string }>;
@@ -32,9 +31,8 @@ export default async function CoachProfilePage({ params }: CoachProfilePageProps
   const typeLabel = coach.type === "COACH" ? "Koç" : coach.type === "MENTOR" ? "Mentor" : "Koç & Mentor";
 
   return (
-    <SessionProvider>
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Left: Profile info */}
@@ -180,7 +178,6 @@ export default async function CoachProfilePage({ params }: CoachProfilePageProps
             </div>
           </div>
         </div>
-      </div>
-    </SessionProvider>
+    </div>
   );
 }

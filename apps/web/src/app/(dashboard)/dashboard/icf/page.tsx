@@ -1,7 +1,6 @@
 import { auth } from "../../../../auth";
 import { redirect } from "next/navigation";
 import { Navbar } from "@/components/shared/Navbar";
-import { SessionProvider } from "next-auth/react";
 
 async function getIcfStats() {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -26,14 +25,12 @@ export default async function IcfDashboardPage() {
 
   if (!stats) {
     return (
-      <SessionProvider>
-        <div className="min-h-screen bg-gray-50">
-          <Navbar />
-          <div className="max-w-4xl mx-auto px-4 py-8 text-center">
-            <p className="text-gray-500">ICF verileri yüklenemedi.</p>
-          </div>
+      <div className="min-h-screen bg-gray-50">
+        <Navbar />
+        <div className="max-w-4xl mx-auto px-4 py-8 text-center">
+          <p className="text-gray-500">ICF verileri yüklenemedi.</p>
         </div>
-      </SessionProvider>
+      </div>
     );
   }
 
@@ -44,10 +41,9 @@ export default async function IcfDashboardPage() {
   ];
 
   return (
-    <SessionProvider>
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">ICF Seans Kanıt Sistemi</h1>
@@ -159,8 +155,7 @@ export default async function IcfDashboardPage() {
               </div>
             </div>
           )}
-        </div>
       </div>
-    </SessionProvider>
+    </div>
   );
 }

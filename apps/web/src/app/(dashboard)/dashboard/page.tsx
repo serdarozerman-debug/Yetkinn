@@ -2,7 +2,6 @@ import { auth } from "../../../../auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Navbar } from "@/components/shared/Navbar";
-import { SessionProvider } from "next-auth/react";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -11,7 +10,7 @@ export default async function DashboardPage() {
   const isCoachOrMentor = ["COACH", "MENTOR"].includes(session.user.role);
 
   return (
-    <SessionProvider>
+    <>
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -113,7 +112,7 @@ export default async function DashboardPage() {
           </div>
         </div>
       </div>
-    </SessionProvider>
+    </>
   );
 }
 

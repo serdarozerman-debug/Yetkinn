@@ -1,9 +1,7 @@
-import { Suspense } from "react";
 import { CoachCard } from "@/components/explore/CoachCard";
 import type { CoachMentorListItem, PaginatedData } from "@/types/api";
 import { SPECIALIZATIONS, SPECIALIZATION_LABELS } from "@yetkinn/shared";
 import { Navbar } from "@/components/shared/Navbar";
-import { SessionProvider } from "next-auth/react";
 
 interface ExplorePageProps {
   searchParams: Promise<{
@@ -51,8 +49,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   }
 
   return (
-    <SessionProvider>
-      <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Header */}
@@ -188,7 +185,6 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             </div>
           </div>
         </div>
-      </div>
-    </SessionProvider>
+    </div>
   );
 }
