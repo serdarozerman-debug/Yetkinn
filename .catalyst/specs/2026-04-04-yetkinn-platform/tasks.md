@@ -62,33 +62,43 @@ db-foundation
 
 ## Progress
 
-| Task | Status | Notes |
-|------|--------|-------|
-| db-foundation | ⚡ Active | Phase 1 |
-| api-types | ⏳ Waiting | Depends: db-foundation |
-| auth-setup | ⏳ Waiting | Depends: api-types |
-| api-auth | ⏳ Waiting | Depends: auth-setup |
-| api-profiles | ⏳ Waiting | Depends: api-types |
-| api-booking | ⏳ Waiting | Depends: api-types |
-| api-notifications | ⏳ Waiting | Depends: api-types |
-| ui-landing | ⏳ Waiting | Depends: api-types |
-| ui-auth | ⏳ Waiting | Depends: api-auth |
-| ui-explore | ⏳ Waiting | Depends: api-profiles |
-| ui-profile | ⏳ Waiting | Depends: api-profiles, api-booking |
-| ui-dashboard | ⏳ Waiting | Depends: api-auth, api-booking |
-| integration | ⏳ Waiting | Depends: all |
+| Task | Status | Commit | Notes |
+|------|--------|--------|-------|
+| db-foundation | ✓ Done | 219647a | Prisma schema, migrations, seed data |
+| api-types | ✓ Done | 219647a | src/types/api.ts, Zod validations |
+| auth-setup | ✓ Done | 219647a | NextAuth v5, JWT, Google OAuth |
+| api-auth | ✓ Done | b50992f | /api/users/**, /api/auth/** |
+| api-profiles | ✓ Done | b50992f | /api/coaches/**, availability, earnings, clients, packages |
+| api-booking | ✓ Done | b50992f | /api/bookings/**, /api/sessions/[id]/analysis |
+| api-notifications | ✓ Done | 1216b90 | /api/notifications (GET/PATCH) |
+| api-payments | ✓ Done | 1216b90 | /api/payments, /api/admin/payments |
+| api-reviews | ✓ Done | 1216b90 | /api/reviews (GET/POST) |
+| api-admin | ✓ Done | 1216b90 | /api/admin/users, sessions, reports |
+| ui-landing | ✓ Done | 1216b90 | /home with featured coaches, categories, group workshops |
+| ui-auth | ✓ Done | b50992f | login, register, onboarding, forgot/reset password, 2FA |
+| ui-explore | ✓ Done | b50992f | /explore with filters, /coach/[id], /coach/[id]/book |
+| ui-profile | ✓ Done | b50992f | /coach/apply, /profile/edit |
+| ui-dashboard | ✓ Done | 1216b90 | All user + coach dashboard pages |
+| ui-marketing | ✓ Done | 1216b90 | about, faq, pricing, corporate, blog, contact, legal |
+| ui-sessions | ✓ Done | 1216b90 | /sessions/[id]/review, /sessions/[id]/analysis |
+| ui-admin | ✓ Done | 1216b90 | users, coaches, sessions, payments, reviews, reports |
+| ui-corporate | ✓ Done | 1216b90 | /corporate/dashboard, /corporate/employees |
+| integration | ✓ Done | 1216b90 | TypeScript clean, all routes connected |
 
 ## Current Session
 
-**Phase:** 1 - Foundation
-**Active:** db-foundation
-**Working on:** Prisma migration + seed
-**Next:** api-types, auth-setup (Phase 2)
+**Phase:** Complete — All P0 features shipped
+**Last commit:** 1216b90 feat: add all missing subpages, admin panels, and coach/client dashboards
+**Total:** 45+ pages, 25+ API routes, TypeScript clean
 
 ## Decisions
 
 - **Monorepo** — Turborepo for shared types/db between web and mobile
 - **NextAuth v5** — Auth.js v5 beta, best Next.js 15 App Router compatibility
 - **Route groups** — (marketing), (auth), (main), (dashboard) for layout separation
-- **Server Actions** — Use Next.js Server Actions for forms instead of separate API routes where possible
+- **SHA256 password hashing** — Used `crypto.createHash` (no bcrypt dependency needed)
 - **Zod everywhere** — All inputs validated with Zod, shared between client and server
+- **AI analysis fallback** — GPT-4o when OPENAI_API_KEY set, mock analysis otherwise
+- **2FA via TOTP** — Compatible with Google Authenticator, Authy; SMS fallback via Netgsm
+- **Favorites in localStorage** — No DB model needed for MVP; easy to migrate to Prisma later
+- **Corporate B2B** — CORPORATE_ADMIN role gates corporate dashboard; invite flow via email

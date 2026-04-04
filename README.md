@@ -2,6 +2,8 @@
 
 Turkey's first ICF-focused coaching & mentoring marketplace. Inspired by [Hiwell](https://hiwellapp.com)'s proven UX model, adapted for the coaching/mentoring ecosystem.
 
+> **Status:** Full platform implemented — 45+ pages, 25+ API routes, AI session analysis, 2FA, corporate B2B.
+
 ---
 
 ## Tech Stack
@@ -13,10 +15,12 @@ Turkey's first ICF-focused coaching & mentoring marketplace. Inspired by [Hiwell
 | Mobile | Expo SDK 52 + React Native + NativeWind |
 | Database | PostgreSQL 16 + Prisma ORM |
 | Auth | NextAuth.js v5 (JWT + Google OAuth) |
+| 2FA | TOTP (Google Authenticator / Authy) |
 | State | Zustand + TanStack Query |
 | Payments (TR) | iyzico |
 | Payments (Global) | Stripe |
 | Video Sessions | Google Meet API + Zoom API |
+| AI Analysis | OpenAI GPT-4o (graceful fallback) |
 | Push Notifications | Firebase Cloud Messaging |
 | Email | SendGrid |
 | SMS | Netgsm (Turkey) |
@@ -63,6 +67,7 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 GOOGLE_CLIENT_ID=""
 GOOGLE_CLIENT_SECRET=""
 SENDGRID_API_KEY=""
+OPENAI_API_KEY=""     # AI session analysis (graceful fallback if empty)
 ```
 
 ### 3. Database Setup
@@ -111,12 +116,12 @@ yetkinn/
 ├── apps/
 │   ├── web/                    # Next.js 15 web app
 │   │   ├── src/app/
-│   │   │   ├── (marketing)/    # Landing, about, FAQ
-│   │   │   ├── (auth)/         # Login, register, onboarding
-│   │   │   ├── (main)/         # Explore, coach profiles, booking
-│   │   │   ├── (dashboard)/    # User & coach dashboards
-│   │   │   ├── admin/          # Admin panel
-│   │   │   └── api/            # API routes
+│   │   │   ├── (marketing)/    # Landing, about, FAQ, pricing, corporate, blog, contact, legal
+│   │   │   ├── (auth)/         # Login, register, onboarding, forgot/reset password, 2FA
+│   │   │   ├── (main)/         # Explore, coach profiles, booking, session review, AI analysis
+│   │   │   ├── (dashboard)/    # User & coach dashboards + corporate B2B panel
+│   │   │   ├── admin/          # Full admin panel (users, coaches, sessions, payments, reports)
+│   │   │   └── api/            # 25+ API routes
 │   │   ├── src/lib/
 │   │   │   ├── auth/           # NextAuth config
 │   │   │   ├── validations/    # Zod schemas
@@ -135,41 +140,145 @@ yetkinn/
 
 ## Key Pages
 
+### Marketing & Public
+
 | URL | Description |
 |-----|-------------|
-| `/home` | Marketing landing page |
-| `/explore` | Coach/mentor search with filters |
+| `/home` | Landing page — featured coaches, categories, group workshops |
+| `/about` | Platform story, mission, ICF focus, team |
+| `/explore` | Coach/mentor search with advanced filters |
 | `/coach/[id]` | Public coach/mentor profile |
-| `/coach/[id]/book` | Session booking flow |
+| `/coach/[id]/book` | 3-step session booking flow |
 | `/coach/apply` | Coach/mentor application form |
+| `/pricing` | Session prices, packages, coach subscription plans |
+| `/corporate` | B2B landing with ROI stats and demo request |
+| `/blog` | Content library with expert articles |
+| `/blog/[slug]` | Article detail with author CTA |
+| `/faq` | Accordion FAQ — General, Payment, Coach, Sessions, Privacy |
+| `/contact` | Contact form + support info |
+| `/privacy` | KVKK/GDPR privacy policy |
+| `/terms` | Terms of service |
+
+### Auth
+
+| URL | Description |
+|-----|-------------|
 | `/auth/login` | Login (email + Google OAuth) |
 | `/auth/register` | Registration (user/coach/mentor) |
 | `/auth/onboarding` | 3-step preference questionnaire |
-| `/dashboard` | Personal dashboard |
+| `/auth/forgot-password` | Email-based password reset request |
+| `/auth/reset-password` | Token-based password reset form |
+| `/auth/two-factor/setup` | TOTP 2FA setup (Google Authenticator / Authy) |
+
+### User (Coachee) Dashboard
+
+| URL | Description |
+|-----|-------------|
+| `/dashboard` | Personal dashboard with upcoming sessions |
 | `/dashboard/sessions` | Sessions list (upcoming + past) |
 | `/dashboard/messages` | In-platform messaging |
-| `/dashboard/icf` | ICF session tracker (coaches only) |
-| `/profile/edit` | Profile settings |
-| `/admin/applications` | Admin — approve/reject applications |
+| `/dashboard/payments` | Payment history + invoice download |
+| `/dashboard/favorites` | Favorited coaches |
+| `/dashboard/notifications` | Notifications with read/unread filter |
+| `/dashboard/settings` | Account settings, notifications, 2FA, password |
+| `/profile/edit` | Profile + coach/mentor info edit |
+
+### Coach / Mentor Dashboard
+
+| URL | Description |
+|-----|-------------|
+| `/dashboard/earnings` | Earnings report — monthly chart + session breakdown |
+| `/dashboard/availability` | Weekly availability calendar editor |
+| `/dashboard/reviews` | All reviews received + respond feature |
+| `/dashboard/clients` | Client list with session history |
+| `/dashboard/packages` | Create/manage multi-session packages |
+| `/dashboard/icf` | ICF session proof tracker + PDF export |
+
+### Session Pages
+
+| URL | Description |
+|-----|-------------|
+| `/sessions/[id]/review` | Post-session star rating + comment |
+| `/sessions/[id]/analysis` | AI-powered session analysis (GPT-4o + fallback) |
+
+### Admin Panel
+
+| URL | Description |
+|-----|-------------|
+| `/admin/applications` | Approve/reject coach/mentor applications |
+| `/admin/users` | User management — search, filter, suspend |
+| `/admin/coaches` | Approved coach list with ICF/rating stats |
+| `/admin/sessions` | All sessions with status filter |
+| `/admin/payments` | Payment transactions with status filter |
+| `/admin/reviews` | Review moderation — hide/show |
+| `/admin/reports` | Platform KPIs, growth metrics, top coaches |
+
+### Corporate B2B
+
+| URL | Description |
+|-----|-------------|
+| `/corporate/dashboard` | Budget usage, employee list, contract info |
+| `/corporate/employees` | Add/remove employees, allocate coaching budgets |
 
 ---
 
 ## API Routes
 
+### Auth
+
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | POST | `/api/users/register` | Register new user |
 | GET/PATCH | `/api/users/me` | Current user profile |
+| POST | `/api/onboarding` | Save onboarding answers |
+| POST | `/api/auth/forgot-password` | Send password reset email (SendGrid) |
+| POST | `/api/auth/reset-password` | Reset password via token |
+
+### Coaches & Profiles
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
 | GET | `/api/coaches` | Search/filter coaches with pagination |
 | GET | `/api/coaches/[id]` | Coach detail + reviews + packages |
 | POST | `/api/coaches/apply` | Coach/mentor application |
 | GET | `/api/coaches/icf-stats` | ICF progress stats |
+| GET/PATCH | `/api/coaches/availability` | Weekly availability schedule |
+| GET | `/api/coaches/earnings` | Earnings report (period: month/year/all) |
+| GET | `/api/coaches/clients` | Coach's unique client list with session stats |
+| GET/POST/DELETE | `/api/coaches/packages` | Multi-session package CRUD |
+
+### Bookings & Sessions
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
 | GET/POST | `/api/bookings` | List/create bookings |
 | PATCH/DELETE | `/api/bookings/[id]` | Reschedule/cancel booking |
+| POST | `/api/sessions/[id]/analysis` | AI session analysis (GPT-4o + fallback) |
+
+### Reviews & Payments
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET/POST | `/api/reviews` | Coach reviews list / submit post-session review |
+| GET | `/api/payments` | User payment history |
+
+### Messaging & Notifications
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
 | GET/POST | `/api/messages` | Conversations + send message |
-| POST | `/api/onboarding` | Save onboarding answers |
-| GET/PATCH | `/api/admin/applications` | Manage applications |
-| GET | `/api/admin/stats` | Platform statistics |
+| GET/PATCH | `/api/notifications` | Notification list + mark as read |
+
+### Admin
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET/PATCH | `/api/admin/applications` | Manage coach/mentor applications |
+| GET | `/api/admin/stats` | Platform statistics (legacy) |
+| GET/PATCH | `/api/admin/users` | User list + suspend/activate |
+| GET | `/api/admin/sessions` | All sessions with status filter |
+| GET | `/api/admin/payments` | All payments with status filter |
+| GET | `/api/admin/reports` | KPIs, growth metrics, top coaches |
 
 ---
 
@@ -226,6 +335,20 @@ This platform imitates Hiwell's proven marketplace model:
 5. **Trust signals** — ICF verification badges, review counts, session hours
 6. **Privacy emphasis** — session content never shared
 7. **B2C + B2B** — individual users and corporate accounts
+8. **Content library** — Blog articles by certified coaches (Hiwell-style)
+9. **Group workshops** — Featured group trainings on homepage
+10. **AI insights** — Post-session AI analysis for both coach and client
+
+---
+
+## AI Session Analysis
+
+After completing a session, both coach and client can request an AI-generated analysis at `/sessions/[id]/analysis`.
+
+- **Coach view:** effectiveness score, client engagement analysis, follow-up topics, development tips
+- **Client view:** key takeaways, action items, progress summary, next session suggestions
+- **Provider:** OpenAI GPT-4o via `OPENAI_API_KEY` env var
+- **Fallback:** Graceful mock analysis when API key is not set (dev-friendly)
 
 ---
 
