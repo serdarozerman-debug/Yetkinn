@@ -1,11 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AdminNav } from "@/components/shared/AdminNav";
 
-// Platform settings — in production these would be stored in DB
-// For MVP, they document the current hardcoded values and allow future configuration
-const DEFAULT_SETTINGS = {
+interface PlatformSettings {
+  commissionRate: number;
+  coachProPlanPrice: number;
+  coachStarterLimit: number;
+  cancelPolicy24h: number;
+  cancelPolicySameDay: number;
+  introSessionMinutes: number;
+  sessionDurationDefault: number;
+  packageSizes: number[];
+  packageDiscounts: number[];
+  platformName: string;
+  supportEmail: string;
+  kvkkEmail: string;
+}
+
+const DEFAULT_SETTINGS: PlatformSettings = {
   commissionRate: 15,
   coachProPlanPrice: 499,
   coachStarterLimit: 10,
@@ -21,16 +34,56 @@ const DEFAULT_SETTINGS = {
 };
 
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<PlatformSettings>(DEFAULT_SETTINGS);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [activeTab, setActiveTab] = useState<"commission" | "plans" | "policies" | "platform">(
     "commission"
   );
 
-  function handleSave() {
-    // In production: PATCH /api/admin/settings
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+  // Fetch settings on mount
+  useEffect(() => {
+    async function fetchSettings() {
+      try {
+        const res = await fetch("/api/admin/settings");
+        const data = await res.json();
+        if (data.success) {
+          setSettings(data.data);
+        } else {
+          setError(data.error || "Ayarlar yüklenirken bir hata oluştu.");
+        }
+      } catch {
+        setError("Sunucu bağlantı hatası.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchSettings();
+  }, []);
+
+  async function handleSave() {
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      } else {
+        setError(data.error || "Kaydetme başarısız.");
+      }
+    } catch {
+      setError("Kaydetme sırasında bir hata oluştu.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   const tabs = [
@@ -39,6 +92,19 @@ export default function AdminSettingsPage() {
     { id: "policies", label: "📋 İptal Politikası" },
     { id: "platform", label: "⚙️ Platform" },
   ] as const;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <AdminNav />
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex items-center justify-center h-64">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -52,11 +118,22 @@ export default function AdminSettingsPage() {
           </div>
           <button
             onClick={handleSave}
-            className="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+            disabled={saving}
+            className={`px-6 py-2.5 rounded-lg font-medium transition-colors ${
+              saving
+                ? "bg-gray-400 text-white cursor-not-allowed"
+                : "bg-blue-600 text-white hover:bg-blue-700"
+            }`}
           >
-            Kaydet
+            {saving ? "Kaydediliyor..." : "Kaydet"}
           </button>
         </div>
+
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+            ✗ {error}
+          </div>
+        )}
 
         {saved && (
           <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
@@ -285,12 +362,11 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="bg-yellow-50 rounded-xl border border-yellow-200 p-4">
-              <p className="text-sm font-medium text-yellow-800 mb-1">⚠️ Geliştirme Notu</p>
-              <p className="text-xs text-yellow-700">
-                Bu ayarlar şu an uygulama kod içinde sabitlenmiştir. Üretim ortamında bir
-                &ldquo;PlatformSettings&rdquo; veritabanı tablosu oluşturulup bu değerler
-                dinamik hale getirilmelidir.
+            <div className="bg-green-50 rounded-xl border border-green-200 p-4">
+              <p className="text-sm font-medium text-green-800 mb-1">✅ Entegre</p>
+              <p className="text-xs text-green-700">
+                Bu ayarlar artık veritabanında saklanmaktadır. Değişiklikler otomatik olarak
+                tüm platform kullanıcılarına yansıtılır.
               </p>
             </div>
           </div>

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import type { Metadata } from "next";
 import Link from "next/link";
+
+// Force dynamic rendering to prevent SSG issues with next-auth
+export const dynamic = "force-dynamic";
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });

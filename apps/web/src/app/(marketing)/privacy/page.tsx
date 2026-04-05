@@ -1,9 +1,4 @@
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "Gizlilik Politikası — Yetkinn",
-  description: "Yetkinn platformunun gizlilik politikası ve kişisel veri işleme prensipleri.",
-};
+export const dynamic = "force-dynamic";
 
 export default function PrivacyPage() {
   return (
