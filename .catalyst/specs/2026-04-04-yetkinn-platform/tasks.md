@@ -141,24 +141,47 @@ Yetkinn, Hiwell marketplace modelini baz alan Türkiye’nin ilk ICF odaklı ko�
 | `c81eafa` | docs: update README and tasks.md |
 | `fd006e8` | fix: SSG build fixes, auth/error page, gitignore cleanup |
 | `8383440` | fix: add [...nextauth] catch-all route — fixes /api/auth/session 404 |
+| `247d78f` | docs: rewrite tasks.md — full platform inventory |
+| `0578af7` | fix: admin panel buttons — all actions now functional |
 
 ## Progress
 
+### Tamamlananlar
+
 | Görev | Durum | Commit |
 |-------|-------|--------|
-| DB schema + migrations + seed | ✓ Tamamlandı | 219647a |
-| Auth (NextAuth v5, JWT, Google OAuth) | ✓ Tamamlandı | 219647a |
-| Shared types + Zod validations | ✓ Tamamlandı | 219647a |
-| Tüm backend API route'ları (27 adet) | ✓ Tamamlandı | b50992f / 1216b90 |
-| Marketing sayfaları (11 sayfa) | ✓ Tamamlandı | 1216b90 |
-| Auth akışları (7 sayfa + forgot/reset/2FA) | ✓ Tamamlandı | 1216b90 |
-| Kullanıcı dashboard (8 sayfa) | ✓ Tamamlandı | 1216b90 |
-| Koç/mentor dashboard (6 sayfa) | ✓ Tamamlandı | 1216b90 |
-| Admin paneli (7 sayfa) | ✓ Tamamlandı | 1216b90 |
-| Kurumsal B2B (2 sayfa) | ✓ Tamamlandı | 1216b90 |
-| Seans değerlendirme + AI analizi | ✓ Tamamlandı | 1216b90 |
-| SSG / prerender uyumluluğu | ✓ Tamamlandı | fd006e8 |
-| NextAuth [...nextauth] catch-all fix | ✓ Tamamlandı | 8383440 |
+| DB schema + migrations + seed | ✓ Done | 219647a |
+| Auth (NextAuth v5, JWT, Google OAuth) | ✓ Done | 219647a |
+| Shared types + Zod validations | ✓ Done | 219647a |
+| Tüm backend API route'ları (27 adet) | ✓ Done | b50992f / 1216b90 |
+| Marketing sayfaları (11 sayfa) | ✓ Done | 1216b90 |
+| Auth akışları (7 sayfa + forgot/reset/2FA) | ✓ Done | 1216b90 |
+| Kullanıcı dashboard (8 sayfa) | ✓ Done | 1216b90 |
+| Koç/mentor dashboard (6 sayfa) | ✓ Done | 1216b90 |
+| Admin paneli (7 sayfa) | ✓ Done | 1216b90 |
+| Admin panel butonları — tüm aksiyonlar | ✓ Done | 0578af7 |
+| Kurumsal B2B (2 sayfa) | ✓ Done | 1216b90 |
+| Seans değerlendirme + AI analizi | ✓ Done | 1216b90 |
+| SSG / prerender uyumluluğu | ✓ Done | fd006e8 |
+| NextAuth [...nextauth] catch-all fix | ✓ Done | 8383440 |
+
+### Devam Eden — Next Group
+
+Bu grubun önceliği: mevcut sayfalardan çağrılan ama API'si olmayan işlevler + temel backend entegrasyonlar.
+
+| Görev | Öncelik | Durum | Notlar |
+|-------|---------|-------|--------|
+| `POST /api/reviews/[id]/respond` | 🔴 Kritik | ⏳ Bekliyor | `dashboard/reviews` sayfasında çağrılıyor, route yok |
+| `PATCH /api/users/me/password` | 🔴 Kritik | ⏳ Bekliyor | `dashboard/settings` şifre değiştirme route yok |
+| Admin settings sayfası | 🟡 Yüksek | ⏳ Bekliyor | Komisyon oranı, abonelik planları |
+| Koç profil fotoğrafı yükleme | 🟡 Yüksek | ⏳ Bekliyor | S3 entegrasyonu gerekli |
+| Seans hatırlatma cron | 🟡 Yüksek | ⏳ Bekliyor | `lib/notifications` hazır, tetikleyici yok |
+| ICF PDF sertifika üretimi | 🟡 Yüksek | ⏳ Bekliyor | Buton var, PDF generation yok |
+| Seans yeniden planlama (reschedule) | 🟠 Orta | ⏳ Bekliyor | Seans sayfasında link var ama flow yok |
+| iyzico / Stripe entegrasyonu | 🟠 Orta | ⏳ Bekliyor | DB + UI hazır, payment gateway yok |
+| Google Meet / Zoom link otomasyonu | 🟠 Orta | ⏳ Bekliyor | Manuel link girişi şu an mevcut |
+| Apple ID OAuth (mobile) | 🔵 Düşük | ⏳ Bekliyor | Mobile app kapsamında |
+| Google Calendar entegrasyonu | 🔵 Düşük | ⏳ Bekliyor | Spec'te var, henüz yapılmadı |
 
 ## Current Session
 

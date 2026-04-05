@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: "/admin/payments", label: "Ödemeler" },
   { href: "/admin/reviews", label: "Değerlendirmeler" },
   { href: "/admin/reports", label: "Raporlar" },
+  { href: "/admin/settings", label: "⚙️ Ayarlar" },
 ];
 
 export function AdminNav() {
