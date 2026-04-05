@@ -1,89 +1,164 @@
-# Tasks: Yetkinn Platform — P0 Build
+# Tasks: Yetkinn Platform — Build Log
 
-## Build DAG
+## Platform Overview
 
-### Phase 1: Foundation (Sequential)
-| ID | Agent | Scope | Blocks | Est |
-|----|-------|-------|--------|-----|
-| db-foundation | alchemist | packages/database/** | api-*, ui-* | 1h |
+Yetkinn, Hiwell marketplace modelini baz alan Türkiye’nin ilk ICF odaklı koçluk ve mentorluk platformu.
+**Durum:** ✅ Tüm özellikler tamamlandı — Dev sunucu çalışıyor
+**Son commit:** `8383440` — fix: add [...nextauth] catch-all route
+**Repo:** https://github.com/serdarozerman-debug/Yetkinn.com
 
-### Phase 2: Contracts (Sequential)
-| ID | Agent | Scope | Depends On | Blocks | Est |
-|----|-------|-------|------------|--------|-----|
-| api-types | smith | apps/web/src/types/**, apps/web/src/lib/validations/** | db-foundation | api-*, ui-* | 45m |
-| auth-setup | smith | apps/web/src/lib/auth.ts, apps/web/auth.ts | api-types | api-auth, ui-auth, ui-dashboard | 45m |
+## Sayfa Envanteri (49 sayfa)
 
-### Phase 3: Parallel Backend (smith × 4)
-| ID | Agent | Scope | Reads | Depends On | Est |
-|----|-------|-------|-------|------------|-----|
-| api-auth | smith-1 | apps/web/src/app/api/auth/**, apps/web/src/app/api/users/** | src/types/**, src/lib/auth.ts | auth-setup | 1.5h |
-| api-profiles | smith-2 | apps/web/src/app/api/coaches/**, apps/web/src/app/api/profile/** | src/types/** | api-types | 1.5h |
-| api-booking | smith-3 | apps/web/src/app/api/bookings/**, apps/web/src/app/api/sessions/** | src/types/** | api-types | 1.5h |
-| api-notifications | smith-4 | apps/web/src/lib/notifications/**, apps/web/src/app/api/notifications/** | src/types/** | api-types | 1h |
+### Marketing & Public
+| Sayfa | URL | Durum |
+|-------|-----|-------|
+| Ana Sayfa | `/home` | ✅ Öne çıkan koçlar, kategoriler, toplu eğitimler |
+| Hakkımızda | `/about` | ✅ Misyon, ICF odağı, ekip, stats |
+| Koç/Mentor Ara | `/explore` | ✅ Gelişmiş filtreler, pagination |
+| FAQ | `/faq` | ✅ Accordion — 6 kategori |
+| Fiyatlandırma | `/pricing` | ✅ Danışan + koç planları, paket indirimleri |
+| Kurumsal | `/corporate` | ✅ B2B landing, ROI stats, demo formu |
+| Blog Listesi | `/blog` | ✅ 6 makale, kategoriler |
+| Blog Detay | `/blog/[slug]` | ✅ İçerik + yazar CTA |
+| İletişim | `/contact` | ✅ Form + iletişim bilgileri |
+| Gizlilik | `/privacy` | ✅ KVKK/GDPR |
+| Kullanım Koşulları | `/terms` | ✅ Hizmet sözleşmesi |
 
-### Phase 4: Parallel Frontend (shaper × 5)
-| ID | Agent | Scope | Reads | Depends On | Est |
-|----|-------|-------|-------|------------|-----|
-| ui-landing | shaper-1 | apps/web/src/app/(marketing)/**, apps/web/src/components/marketing/** | src/types/** | api-types | 2h |
-| ui-auth | shaper-2 | apps/web/src/app/(auth)/**, apps/web/src/components/auth/** | src/types/** | api-auth | 2h |
-| ui-explore | shaper-3 | apps/web/src/app/(main)/explore/**, apps/web/src/components/explore/** | src/types/** | api-profiles | 2h |
-| ui-profile | shaper-4 | apps/web/src/app/(main)/coach/**, apps/web/src/components/profile/** | src/types/** | api-profiles, api-booking | 2h |
-| ui-dashboard | shaper-5 | apps/web/src/app/(dashboard)/**, apps/web/src/components/dashboard/** | src/types/** | api-auth, api-booking | 2h |
+### Auth
+| Sayfa | URL | Durum |
+|-------|-----|-------|
+| Giriş | `/auth/login` | ✅ Email + Google OAuth |
+| Kayıt | `/auth/register` | ✅ Kullanıcı/Koç/Mentor |
+| Onboarding | `/auth/onboarding` | ✅ 3 adımlı tercih anketi |
+| Şifremi Unuttum | `/auth/forgot-password` | ✅ SendGrid email |
+| Şifre Sıfırla | `/auth/reset-password` | ✅ Token-based |
+| 2FA Kurulum | `/auth/two-factor/setup` | ✅ TOTP (Google Authenticator) |
+| Auth Hata | `/auth/error` | ✅ Admin rolü → /admin/applications yönlendirmesi |
 
-### Phase 5: Integration (Sequential)
-| ID | Agent | Scope | Depends On | Est |
-|----|-------|-------|------------|-----|
-| integration | enforcer | tests/** | all | 1h |
+### Koç / Mentor Profil & Rezervasyon
+| Sayfa | URL | Durum |
+|-------|-----|-------|
+| Profil | `/coach/[id]` | ✅ Bio, ICF badge, değerlendirmeler, paketler |
+| Rezervasyon | `/coach/[id]/book` | ✅ 3 adımlı flow: tarih → saat → onay |
+| Başvuru | `/coach/apply` | ✅ Uzmanlık, ICF, fiyat formu |
 
-## Dependency Graph
+### Seans
+| Sayfa | URL | Durum |
+|-------|-----|-------|
+| Değerlendirme | `/sessions/[id]/review` | ✅ 5 yıldız + yorum |
+| AI Analizi | `/sessions/[id]/analysis` | ✅ GPT-4o + fallback |
 
-```
-db-foundation
-    │
-    └── api-types ── auth-setup
-            │               │
-            │           api-auth (smith-1) ──► ui-auth (shaper-2)
-            │                                   │
-            │                                   └──► ui-dashboard (shaper-5)
-            │
-            ├── api-profiles (smith-2) ──► ui-explore (shaper-3)
-            │                               │
-            │                               └──► ui-profile (shaper-4)
-            │
-            ├── api-booking (smith-3) ──────► ui-profile (shaper-4)
-            │                                  └──► ui-dashboard (shaper-5)
-            │
-            ├── api-notifications (smith-4)
-            │
-            └── ui-landing (shaper-1)
-                        │
-                        └── [all] ──► integration
-```
+### Kullanıcı (Danışan) Dashboard
+| Sayfa | URL | Durum |
+|-------|-----|-------|
+| Ana Panel | `/dashboard` | ✅ Yaklaşan seanslar, istatistikler |
+| Seanslar | `/dashboard/sessions` | ✅ Yaklaşan + geçmiş, iptal |
+| Mesajlar | `/dashboard/messages` | ✅ Gerçek zamanlı chat |
+| Ödemeler | `/dashboard/payments` | ✅ Geçmiş, fatura indir |
+| Favoriler | `/dashboard/favorites` | ✅ localStorage tabanlı |
+| Bildirimler | `/dashboard/notifications` | ✅ Okundu/okunmadı yönetimi |
+| Ayarlar | `/dashboard/settings` | ✅ Profil, bildirim tercihleri, 2FA, şifre |
+| Profil Düzenle | `/profile/edit` | ✅ Kişisel + koç bilgileri |
+
+### Koç / Mentor Dashboard
+| Sayfa | URL | Durum |
+|-------|-----|-------|
+| ICF Tracker | `/dashboard/icf` | ✅ Seans saati sayacı, PDF kanıt belgesi |
+| Kazanç Raporu | `/dashboard/earnings` | ✅ Aylık grafik, seans dökümü |
+| Müsaitlik | `/dashboard/availability` | ✅ Haftalık takvim editörü |
+| Değerlendirmeler | `/dashboard/reviews` | ✅ Yıldız dağılımı + yanıt özelliği |
+| Danışanlar | `/dashboard/clients` | ✅ Seans geçmişi tablosu |
+| Paketler | `/dashboard/packages` | ✅ 4/8/12 seans CRUD |
+
+### Admin Paneli
+| Sayfa | URL | Durum |
+|-------|-----|-------|
+| Başvurular | `/admin/applications` | ✅ Koç/mentor onayla/reddet |
+| Kullanıcılar | `/admin/users` | ✅ Arama, filtre, askıya al |
+| Koçlar | `/admin/coaches` | ✅ ICF/puan özeti |
+| Seanslar | `/admin/sessions` | ✅ Durum filtreli tablo |
+| Ödemeler | `/admin/payments` | ✅ İşlem listesi |
+| Değerlendirmeler | `/admin/reviews` | ✅ Moderasyon (gizle/göster) |
+| Raporlar | `/admin/reports` | ✅ KPI, büyüme metrikleri, top koçlar |
+
+### Kurumsal B2B
+| Sayfa | URL | Durum |
+|-------|-----|-------|
+| Dashboard | `/corporate/dashboard` | ✅ Bütçe, çalışan listesi, sözleşme |
+| Çalışanlar | `/corporate/employees` | ✅ Davet, bütçe atama |
+
+## API Envanteri (27 route)
+
+### Auth
+- `GET/POST /api/auth/[...nextauth]` — NextAuth v5 catch-all (session, signin, signout)
+- `POST /api/auth/forgot-password` — Şifre sıfırlama emaili
+- `POST /api/auth/reset-password` — Token-based şifre güncelleme
+
+### Kullanıcı
+- `POST /api/users/register` — Kayıt
+- `GET/PATCH /api/users/me` — Profil okuma/güncelleme
+- `POST /api/onboarding` — Tercih anketi kaydet
+
+### Koç/Mentor
+- `GET /api/coaches` — Arama + filtreleme (pagination)
+- `GET /api/coaches/[id]` — Profil detayı
+- `POST /api/coaches/apply` — Başvuru
+- `GET /api/coaches/icf-stats` — ICF seans saati istatistikleri
+- `GET/PATCH /api/coaches/availability` — Müsaitlik takvimi
+- `GET /api/coaches/earnings` — Kazanç raporu
+- `GET /api/coaches/clients` — Danışan listesi
+- `GET/POST/DELETE /api/coaches/packages` — Paket CRUD
+
+### Rezervasyon & Seans
+- `GET/POST /api/bookings` — Rezervasyon listesi/oluştur
+- `PATCH/DELETE /api/bookings/[id]` — Yeniden planlama/iptal
+- `POST /api/sessions/[id]/analysis` — AI seans analizi (GPT-4o + fallback)
+
+### Değerlendirme & Ödeme
+- `GET/POST /api/reviews` — Koç değerlendirmeleri
+- `GET /api/payments` — Ödeme geçmişi
+- `GET/PATCH /api/notifications` — Bildirimler
+- `GET/POST /api/messages` — Mesajlaşma
+
+### Admin
+- `GET/PATCH /api/admin/applications` — Başvuru yönetimi
+- `GET/PATCH /api/admin/users` — Kullanıcı yönetimi
+- `GET /api/admin/sessions` — Seans listesi
+- `GET /api/admin/payments` — Ödeme listesi
+- `GET /api/admin/reports` — Platform KPI raporları
+- `GET /api/admin/stats` — Özet istatistikler
+
+## Tüm Commit'ler
+
+| Commit | Açıklama |
+|--------|----------|
+| `219647a` | feat: initial project scaffold |
+| `b50992f` | feat: implement P0 platform features — all phases complete |
+| `3693a5a` | feat: complete all remaining P0 pages and APIs |
+| `acc7b99` | fix: code quality + infrastructure fixes |
+| `b2294a2` | fix: resolve all TypeScript errors |
+| `1216b90` | feat: add all missing subpages, admin panels, coach/client dashboards |
+| `c81eafa` | docs: update README and tasks.md |
+| `fd006e8` | fix: SSG build fixes, auth/error page, gitignore cleanup |
+| `8383440` | fix: add [...nextauth] catch-all route — fixes /api/auth/session 404 |
 
 ## Progress
 
-| Task | Status | Commit | Notes |
-|------|--------|--------|-------|
-| db-foundation | ✓ Done | 219647a | Prisma schema, migrations, seed data |
-| api-types | ✓ Done | 219647a | src/types/api.ts, Zod validations |
-| auth-setup | ✓ Done | 219647a | NextAuth v5, JWT, Google OAuth |
-| api-auth | ✓ Done | b50992f | /api/users/**, /api/auth/** |
-| api-profiles | ✓ Done | b50992f | /api/coaches/**, availability, earnings, clients, packages |
-| api-booking | ✓ Done | b50992f | /api/bookings/**, /api/sessions/[id]/analysis |
-| api-notifications | ✓ Done | 1216b90 | /api/notifications (GET/PATCH) |
-| api-payments | ✓ Done | 1216b90 | /api/payments, /api/admin/payments |
-| api-reviews | ✓ Done | 1216b90 | /api/reviews (GET/POST) |
-| api-admin | ✓ Done | 1216b90 | /api/admin/users, sessions, reports |
-| ui-landing | ✓ Done | 1216b90 | /home with featured coaches, categories, group workshops |
-| ui-auth | ✓ Done | b50992f | login, register, onboarding, forgot/reset password, 2FA |
-| ui-explore | ✓ Done | b50992f | /explore with filters, /coach/[id], /coach/[id]/book |
-| ui-profile | ✓ Done | b50992f | /coach/apply, /profile/edit |
-| ui-dashboard | ✓ Done | 1216b90 | All user + coach dashboard pages |
-| ui-marketing | ✓ Done | 1216b90 | about, faq, pricing, corporate, blog, contact, legal |
-| ui-sessions | ✓ Done | 1216b90 | /sessions/[id]/review, /sessions/[id]/analysis |
-| ui-admin | ✓ Done | 1216b90 | users, coaches, sessions, payments, reviews, reports |
-| ui-corporate | ✓ Done | 1216b90 | /corporate/dashboard, /corporate/employees |
-| integration | ✓ Done | 1216b90 | TypeScript clean, all routes connected |
+| Görev | Durum | Commit |
+|-------|-------|--------|
+| DB schema + migrations + seed | ✓ Tamamlandı | 219647a |
+| Auth (NextAuth v5, JWT, Google OAuth) | ✓ Tamamlandı | 219647a |
+| Shared types + Zod validations | ✓ Tamamlandı | 219647a |
+| Tüm backend API route'ları (27 adet) | ✓ Tamamlandı | b50992f / 1216b90 |
+| Marketing sayfaları (11 sayfa) | ✓ Tamamlandı | 1216b90 |
+| Auth akışları (7 sayfa + forgot/reset/2FA) | ✓ Tamamlandı | 1216b90 |
+| Kullanıcı dashboard (8 sayfa) | ✓ Tamamlandı | 1216b90 |
+| Koç/mentor dashboard (6 sayfa) | ✓ Tamamlandı | 1216b90 |
+| Admin paneli (7 sayfa) | ✓ Tamamlandı | 1216b90 |
+| Kurumsal B2B (2 sayfa) | ✓ Tamamlandı | 1216b90 |
+| Seans değerlendirme + AI analizi | ✓ Tamamlandı | 1216b90 |
+| SSG / prerender uyumluluğu | ✓ Tamamlandı | fd006e8 |
+| NextAuth [...nextauth] catch-all fix | ✓ Tamamlandı | 8383440 |
 
 ## Current Session
 
