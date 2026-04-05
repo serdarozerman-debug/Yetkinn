@@ -168,24 +168,26 @@ Yetkinn, Hiwell marketplace modelini baz alan Türkiye’nin ilk ICF odaklı ko�
 | SSG / prerender uyumluluğu | ✓ Done | fd006e8 |
 | NextAuth [...nextauth] catch-all fix | ✓ Done | 8383440 |
 
-### Devam Eden — Next Group
+### Devam Eden — Infrastructure & Integrations (Group H)
 
-Bu grubun önceliği: mevcut sayfalardan çağrılan ama API'si olmayan işlevler + temel backend entegrasyonlar.
+Altyapı, entegrasyonlar ve otomasyon işlevleri.
 
 | Görev | Öncelik | Durum | Notlar |
 |-------|---------|-------|--------|
+| **✅ Next Group Tamamlandı** | | | |
 | `POST /api/reviews/[id]/respond` | 🔴 Kritik | ✅ Tamamlandı | `dashboard/reviews` sayfasında çalışır durumda |
 | `PATCH /api/users/me/password` | 🔴 Kritik | ✅ Tamamlandı | `dashboard/settings` şifre değiştirme API hazır |
 | Admin settings sayfası | 🟡 Yüksek | ✅ Tamamlandı | Komisyon oranı, planlar, politikalar — DB persist |
 | Admin settings API backend | 🟡 Yüksek | ✅ Tamamlandı | GET/PATCH /api/admin/settings — tam yetki kontrolü |
-| Koç profil fotoğrafı yükleme | 🟡 Yüksek | ⏳ Bekliyor | S3 entegrasyonu gerekli |
-| Seans hatırlatma cron | 🟡 Yüksek | ⏳ Bekliyor | `lib/notifications` hazır, tetikleyici yok |
-| ICF PDF sertifika üretimi | 🟡 Yüksek | ⏳ Bekliyor | Buton var, PDF generation yok |
-| Seans yeniden planlama (reschedule) | 🟠 Orta | ⏳ Bekliyor | Seans sayfasında link var ama flow yok |
-| iyzico / Stripe entegrasyonu | 🟠 Orta | ⏳ Bekliyor | DB + UI hazır, payment gateway yok |
-| Google Meet / Zoom link otomasyonu | 🟠 Orta | ⏳ Bekliyor | Manuel link girişi şu an mevcut |
+| **🔧 Infrastructure & Integrations** | | | |
+| Koç profil fotoğrafı yükleme (S3) | 🟡 Yüksek | ⏳ Bekliyor | AWS S3 entegrasyonu, presigned URLs |
+| Seans hatırlatma cron job | 🟡 Yüksek | ⏳ Bekliyor | `lib/notifications` hazır, tetikleyici eksik |
+| ICF PDF sertifika üretimi | 🟡 Yüksek | ⏳ Bekliyor | PDF generation + seans logları |
+| Seans yeniden planlama (reschedule) | 🟠 Orta | ⏳ Bekliyor | Seans sayfasında link var, flow eksik |
+| iyzico / Stripe payment gateway | 🟠 Orta | ⏳ Bekliyor | DB + UI hazır, gateway entegrasyonu yok |
+| Google Meet / Zoom link otomasyonu | 🟠 Orta | ⏳ Bekliyor | OAuth + API entegrasyonu |
 | Apple ID OAuth (mobile) | 🔵 Düşük | ⏳ Bekliyor | Mobile app kapsamında |
-| Google Calendar entegrasyonu | 🔵 Düşük | ⏳ Bekliyor | Spec'te var, henüz yapılmadı |
+| Google Calendar entegrasyonu | 🔵 Düşük | ⏳ Bekliyor | OAuth + event sync |
 
 ## Current Session
 
