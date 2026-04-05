@@ -10,6 +10,7 @@ export default function ProfileEditPage() {
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -45,6 +46,30 @@ export default function ProfileEditPage() {
       });
   }, []);
 
+  async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setAvatarUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/users/me/avatar", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.success && data.data?.avatarUrl) {
+        setUser((u: any) => ({ ...u, avatarUrl: data.data.avatarUrl }));
+      }
+    } catch (err) {
+      console.error("Avatar upload failed", err);
+    } finally {
+      setAvatarUploading(false);
+    }
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
@@ -79,6 +104,42 @@ export default function ProfileEditPage() {
           {/* Personal info */}
           <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
             <h2 className="font-semibold text-gray-900">Kişisel Bilgiler</h2>
+            
+            {/* Avatar */}
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <div className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                  {user?.avatarUrl ? (
+                    <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-2xl text-gray-500">
+                      {form.firstName?.[0]?.toUpperCase() || "?"}
+                    </span>
+                  )}
+                </div>
+                {avatarUploading && (
+                  <div className="absolute inset-0 bg-white/70 rounded-full flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent" />
+                  </div>
+                )}
+              </div>
+              <div>
+                <label className="cursor-pointer">
+                  <span className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                    {avatarUploading ? "Yükleniyor..." : "Fotoğraf Değiştir"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarUpload}
+                    disabled={avatarUploading}
+                    className="hidden"
+                  />
+                </label>
+                <p className="text-xs text-gray-500 mt-1">JPG, PNG. Maks 5MB.</p>
+              </div>
+            </div>
+            
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-sm font-medium text-gray-700 block mb-1">Ad</label>

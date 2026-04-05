@@ -51,9 +51,13 @@ export default async function IcfDashboardPage() {
                 Platformdaki tüm tamamlanan seanslarınız otomatik kaydedilir.
               </p>
             </div>
-            <button className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors">
+            <a
+              href="/api/coaches/icf-certificate"
+              target="_blank"
+              className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors"
+            >
               PDF İndir
-            </button>
+            </a>
           </div>
 
           {/* Summary cards */}
