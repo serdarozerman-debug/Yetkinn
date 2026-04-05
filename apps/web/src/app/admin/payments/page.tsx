@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 const STATUS_COLORS: Record<string, string> = {
   COMPLETED: "bg-green-100 text-green-700",
@@ -34,17 +35,7 @@ export default function AdminPaymentsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-gray-900 text-white px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <span className="text-lg font-bold text-blue-400">Yetkinn Admin</span>
-          <span className="text-gray-500">|</span>
-          <Link href="/admin/applications" className="text-sm text-gray-400 hover:text-blue-400">Başvurular</Link>
-          <Link href="/admin/users" className="text-sm text-gray-400 hover:text-blue-400">Kullanıcılar</Link>
-          <Link href="/admin/payments" className="text-sm hover:text-blue-400">Ödemeler</Link>
-          <Link href="/admin/reports" className="text-sm text-gray-400 hover:text-blue-400">Raporlar</Link>
-        </div>
-        <Link href="/dashboard" className="text-sm text-gray-400 hover:text-white">← Platforma Dön</Link>
-      </nav>
+      <AdminNav />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-6">

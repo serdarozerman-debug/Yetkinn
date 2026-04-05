@@ -1,7 +1,9 @@
 import { auth } from "../../../../auth";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@yetkinn/database";
 import Link from "next/link";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 async function getApprovedCoaches() {
   try {
@@ -34,17 +36,7 @@ export default async function AdminCoachesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-gray-900 text-white px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <span className="text-lg font-bold text-blue-400">Yetkinn Admin</span>
-          <span className="text-gray-500">|</span>
-          <Link href="/admin/applications" className="text-sm text-gray-400 hover:text-blue-400">Başvurular</Link>
-          <Link href="/admin/users" className="text-sm text-gray-400 hover:text-blue-400">Kullanıcılar</Link>
-          <Link href="/admin/coaches" className="text-sm hover:text-blue-400">Koçlar</Link>
-          <Link href="/admin/reports" className="text-sm text-gray-400 hover:text-blue-400">Raporlar</Link>
-        </div>
-        <Link href="/dashboard" className="text-sm text-gray-400 hover:text-white">← Platforma Dön</Link>
-      </nav>
+      <AdminNav />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-6">
@@ -106,12 +98,70 @@ export default async function AdminCoachesPage() {
                         {Number(coach.sessionPrice).toLocaleString("tr-TR")} {coach.currency}
                       </td>
                       <td className="px-4 py-4 text-right">
-                        <Link
-                          href={`/coach/${coach.id}`}
-                          className="text-xs text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors"
-                        >
-                          Profil
-                        </Link>
+                        <div className="flex gap-2 justify-end flex-wrap">
+                          <Link
+                            href={`/coach/${coach.id}`}
+                            className="text-xs text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors"
+                          >
+                            Profil
+                          </Link>
+                          {/* ICF verify toggle */}
+                          {coach.icfLevel !== "NONE" && (
+                            <form action={async () => {
+                              "use server";
+                              const { auth: a } = await import("../../../../auth");
+                              const s = await a();
+                              if (!s?.user || s.user.role !== "ADMIN") return;
+                              await prisma.coachMentorProfile.update({
+                                where: { id: coach.id },
+                                data: { icfCertificateVerified: !coach.icfCertificateVerified },
+                              });
+                              revalidatePath("/admin/coaches");
+                            }}>
+                              <button type="submit" className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+                                coach.icfCertificateVerified
+                                  ? "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                                  : "border-yellow-200 text-yellow-600 hover:bg-yellow-50"
+                              }`}>
+                                {coach.icfCertificateVerified ? "ICF ✓" : "ICF Onayla"}
+                              </button>
+                            </form>
+                          )}
+                          {/* Suspend/Activate */}
+                          {coach.status === "APPROVED" ? (
+                            <form action={async () => {
+                              "use server";
+                              const { auth: a } = await import("../../../../auth");
+                              const s = await a();
+                              if (!s?.user || s.user.role !== "ADMIN") return;
+                              await prisma.coachMentorProfile.update({
+                                where: { id: coach.id },
+                                data: { status: "SUSPENDED" },
+                              });
+                              revalidatePath("/admin/coaches");
+                            }}>
+                              <button type="submit" className="text-xs border border-red-200 text-red-500 px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors">
+                                Askıya Al
+                              </button>
+                            </form>
+                          ) : coach.status === "SUSPENDED" ? (
+                            <form action={async () => {
+                              "use server";
+                              const { auth: a } = await import("../../../../auth");
+                              const s = await a();
+                              if (!s?.user || s.user.role !== "ADMIN") return;
+                              await prisma.coachMentorProfile.update({
+                                where: { id: coach.id },
+                                data: { status: "APPROVED" },
+                              });
+                              revalidatePath("/admin/coaches");
+                            }}>
+                              <button type="submit" className="text-xs border border-green-200 text-green-600 px-3 py-1.5 rounded-lg hover:bg-green-50 transition-colors">
+                                Aktif Et
+                              </button>
+                            </form>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   ))}

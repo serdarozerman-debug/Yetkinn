@@ -1,7 +1,9 @@
 import { auth } from "../../../../auth";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@yetkinn/database";
 import Link from "next/link";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 async function getReportedReviews() {
   try {
@@ -33,17 +35,7 @@ export default async function AdminReviewsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-gray-900 text-white px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <span className="text-lg font-bold text-blue-400">Yetkinn Admin</span>
-          <span className="text-gray-500">|</span>
-          <Link href="/admin/applications" className="text-sm text-gray-400 hover:text-blue-400">Başvurular</Link>
-          <Link href="/admin/users" className="text-sm text-gray-400 hover:text-blue-400">Kullanıcılar</Link>
-          <Link href="/admin/reviews" className="text-sm hover:text-blue-400">Değerlendirmeler</Link>
-          <Link href="/admin/reports" className="text-sm text-gray-400 hover:text-blue-400">Raporlar</Link>
-        </div>
-        <Link href="/dashboard" className="text-sm text-gray-400 hover:text-white">← Platforma Dön</Link>
-      </nav>
+      <AdminNav />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-6">
@@ -99,6 +91,7 @@ function ReviewActions({ reviewId, currentStatus }: { reviewId: string; currentS
         <form action={async () => {
           "use server";
           await prisma.review.update({ where: { id: reviewId }, data: { status: "HIDDEN" } });
+          revalidatePath("/admin/reviews");
         }}>
           <button type="submit" className="text-xs border border-red-200 text-red-500 px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors">
             Gizle
@@ -109,6 +102,7 @@ function ReviewActions({ reviewId, currentStatus }: { reviewId: string; currentS
         <form action={async () => {
           "use server";
           await prisma.review.update({ where: { id: reviewId }, data: { status: "VISIBLE" } });
+          revalidatePath("/admin/reviews");
         }}>
           <button type="submit" className="text-xs border border-green-200 text-green-600 px-3 py-1.5 rounded-lg hover:bg-green-50 transition-colors">
             Göster

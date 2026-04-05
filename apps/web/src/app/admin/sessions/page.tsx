@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   SCHEDULED: { label: "Planlandı", color: "bg-blue-100 text-blue-700" },
@@ -38,17 +39,7 @@ export default function AdminSessionsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-gray-900 text-white px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <span className="text-lg font-bold text-blue-400">Yetkinn Admin</span>
-          <span className="text-gray-500">|</span>
-          <Link href="/admin/applications" className="text-sm text-gray-400 hover:text-blue-400">Başvurular</Link>
-          <Link href="/admin/users" className="text-sm text-gray-400 hover:text-blue-400">Kullanıcılar</Link>
-          <Link href="/admin/sessions" className="text-sm hover:text-blue-400">Seanslar</Link>
-          <Link href="/admin/reports" className="text-sm text-gray-400 hover:text-blue-400">Raporlar</Link>
-        </div>
-        <Link href="/dashboard" className="text-sm text-gray-400 hover:text-white">← Platforma Dön</Link>
-      </nav>
+      <AdminNav />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-6">
@@ -83,14 +74,15 @@ export default function AdminSessionsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead>
+                    <thead>
                   <tr className="bg-gray-50 border-b border-gray-200">
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Danışan</th>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Koç/Mentor</th>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Tarih</th>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Süre</th>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500">Durum</th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-gray-500">Ücret</th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-gray-500">Üret</th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-gray-500">İşlem</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -111,6 +103,20 @@ export default function AdminSessionsPage() {
                         </td>
                         <td className="px-4 py-3 text-sm text-right text-gray-700">
                           {Number(s.price).toLocaleString("tr-TR")} ₺
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {s.status === "SCHEDULED" && (
+                            <button
+                              onClick={async () => {
+                                if (!confirm("Bu seansı iptal etmek istediğinizden emin misiniz?")) return;
+                                await fetch(`/api/bookings/${s.id}`, { method: "DELETE" });
+                                fetchSessions();
+                              }}
+                              className="text-xs border border-red-200 text-red-500 px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
+                            >
+                              İptal Et
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );

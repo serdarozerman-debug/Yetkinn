@@ -1,18 +1,24 @@
 import { auth } from "../../../../auth";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import Link from "next/link";
+import { AdminNav } from "@/components/shared/AdminNav";
 
-async function getApplications() {
+interface PageProps {
+  searchParams: Promise<{ status?: string }>;
+}
+
+async function getApplications(status: string) {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   try {
-    const res = await fetch(`${baseUrl}/api/admin/applications?status=PENDING`, {
+    const res = await fetch(`${baseUrl}/api/admin/applications?status=${status}`, {
       cache: "no-store",
     });
     if (!res.ok) return [];
     const data = await res.json();
     return data.data?.items ?? [];
   } catch {
-    return [];
+  return [];
   }
 }
 
@@ -28,28 +34,22 @@ async function getStats() {
   }
 }
 
-export default async function AdminApplicationsPage() {
+export default async function AdminApplicationsPage({ searchParams }: PageProps) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") {
-    redirect("/");
-  }
+  if (!session?.user || session.user.role !== "ADMIN") redirect("/");
 
-  const [applications, stats] = await Promise.all([getApplications(), getStats()]);
+  const { status = "PENDING" } = await searchParams;
+  const [applications, stats] = await Promise.all([getApplications(status), getStats()]);
+
+  const STATUS_TABS = [
+    { value: "PENDING", label: "⏳ Bekliyor" },
+    { value: "APPROVED", label: "✓ Onaylanmış" },
+    { value: "REJECTED", label: "✗ Reddedilmiş" },
+  ];
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Admin navbar */}
-      <nav className="bg-gray-900 text-white px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <span className="text-lg font-bold text-blue-400">Yetkinn Admin</span>
-          <span className="text-gray-500">|</span>
-          <Link href="/admin/applications" className="text-sm hover:text-blue-400 transition-colors">Başvurular</Link>
-          <Link href="/admin/users" className="text-sm text-gray-400 hover:text-blue-400 transition-colors">Kullanıcılar</Link>
-        </div>
-        <Link href="/dashboard" className="text-sm text-gray-400 hover:text-white transition-colors">
-          ← Platforma Dön
-        </Link>
-      </nav>
+      <AdminNav />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Yönetim Paneli</h1>
@@ -81,16 +81,20 @@ export default async function AdminApplicationsPage() {
         <div className="bg-white rounded-xl border border-gray-200">
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
             <h2 className="font-semibold text-gray-900">
-              Bekleyen Başvurular ({applications.length})
+              {STATUS_TABS.find(t => t.value === status)?.label ?? "Başvurular"} ({applications.length})
             </h2>
             <div className="flex gap-2">
-              {["PENDING", "APPROVED", "REJECTED"].map((s) => (
+              {STATUS_TABS.map((tab) => (
                 <Link
-                  key={s}
-                  href={`/admin/applications?status=${s}`}
-                  className="text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:border-blue-300 hover:text-blue-600 transition-colors"
+                  key={tab.value}
+                  href={`/admin/applications?status=${tab.value}`}
+                  className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-colors ${
+                    status === tab.value
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "border-gray-200 text-gray-600 hover:border-blue-300 hover:text-blue-600"
+                  }`}
                 >
-                  {s === "PENDING" ? "Bekliyor" : s === "APPROVED" ? "Onaylı" : "Reddedildi"}
+                  {tab.label}
                 </Link>
               ))}
             </div>
@@ -99,7 +103,7 @@ export default async function AdminApplicationsPage() {
           {applications.length === 0 ? (
             <div className="text-center py-12 text-gray-400">
               <div className="text-3xl mb-2">✅</div>
-              <p>Bekleyen başvuru yok</p>
+              <p>Bu kategoride başvuru bulunamadı</p>
             </div>
           ) : (
             <div className="divide-y divide-gray-100">
@@ -140,7 +144,11 @@ export default async function AdminApplicationsPage() {
                     </div>
 
                     {/* Actions */}
-                    <ApproveRejectButtons profileId={app.id} icfLevel={app.icfLevel} />
+                    <ApplicationActions
+                      profileId={app.id}
+                      icfLevel={app.icfLevel}
+                      currentStatus={app.status}
+                    />
                   </div>
                 </div>
               ))}
@@ -152,55 +160,68 @@ export default async function AdminApplicationsPage() {
   );
 }
 
-// Client component for approve/reject
-function ApproveRejectButtons({ profileId, icfLevel }: { profileId: string; icfLevel: string }) {
+// Server actions with revalidatePath
+function ApplicationActions({
+  profileId,
+  icfLevel,
+  currentStatus,
+}: {
+  profileId: string;
+  icfLevel: string;
+  currentStatus: string;
+}) {
   return (
     <div className="flex flex-col gap-2 flex-shrink-0">
-      <form
-        action={async () => {
-          "use server";
-          // Server action: approve
-          const { auth: serverAuth } = await import("../../../../auth");
-          const session = await serverAuth();
-          if (!session?.user) return;
-          await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/admin/applications`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              profileId,
-              action: "approve",
-              icfVerified: icfLevel !== "NONE",
-            }),
-          });
-        }}
-      >
-        <button
-          type="submit"
-          className="px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors"
+      {currentStatus !== "APPROVED" && (
+        <form
+          action={async () => {
+            "use server";
+            const { auth: serverAuth } = await import("../../../../auth");
+            const session = await serverAuth();
+            if (!session?.user || session.user.role !== "ADMIN") return;
+            await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/admin/applications`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                profileId,
+                action: "approve",
+                icfVerified: icfLevel !== "NONE",
+              }),
+            });
+            revalidatePath("/admin/applications");
+          }}
         >
-          ✓ Onayla
-        </button>
-      </form>
-      <form
-        action={async () => {
-          "use server";
-          const { auth: serverAuth } = await import("../../../../auth");
-          const session = await serverAuth();
-          if (!session?.user) return;
-          await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/admin/applications`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ profileId, action: "reject" }),
-          });
-        }}
-      >
-        <button
-          type="submit"
-          className="px-4 py-2 border border-red-200 text-red-500 text-sm font-medium rounded-lg hover:bg-red-50 transition-colors"
+          <button
+            type="submit"
+            className="px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors"
+          >
+            ✓ Onayla
+          </button>
+        </form>
+      )}
+      {currentStatus !== "REJECTED" && (
+        <form
+          action={async () => {
+            "use server";
+            const { auth: serverAuth } = await import("../../../../auth");
+            const session = await serverAuth();
+            if (!session?.user || session.user.role !== "ADMIN") return;
+            await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/admin/applications`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ profileId, action: "reject" }),
+            });
+            revalidatePath("/admin/applications");
+          }}
         >
-          ✗ Reddet
-        </button>
-      </form>
+          <button
+            type="submit"
+            className="px-4 py-2 border border-red-200 text-red-500 text-sm font-medium rounded-lg hover:bg-red-50 transition-colors"
+          >
+            ✗ Reddet
+          </button>
+        </form>
+      )}
     </div>
   );
 }

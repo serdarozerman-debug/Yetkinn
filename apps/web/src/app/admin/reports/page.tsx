@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 export default function AdminReportsPage() {
   const [data, setData] = useState<any>(null);
@@ -16,17 +17,7 @@ export default function AdminReportsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-gray-900 text-white px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <span className="text-lg font-bold text-blue-400">Yetkinn Admin</span>
-          <span className="text-gray-500">|</span>
-          <Link href="/admin/applications" className="text-sm text-gray-400 hover:text-blue-400">Başvurular</Link>
-          <Link href="/admin/users" className="text-sm text-gray-400 hover:text-blue-400">Kullanıcılar</Link>
-          <Link href="/admin/coaches" className="text-sm text-gray-400 hover:text-blue-400">Koçlar</Link>
-          <Link href="/admin/reports" className="text-sm hover:text-blue-400">Raporlar</Link>
-        </div>
-        <Link href="/dashboard" className="text-sm text-gray-400 hover:text-white">← Platforma Dön</Link>
-      </nav>
+      <AdminNav />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Platform Raporları</h1>
