@@ -4,7 +4,7 @@
 
 Yetkinn, Hiwell marketplace modelini baz alan Türkiye’nin ilk ICF odaklı koçluk ve mentorluk platformu.
 **Durum:** ✅ Tüm özellikler tamamlandı — Dev sunucu çalışıyor
-**Son commit:** `8383440` — fix: add [...nextauth] catch-all route
+**Son commit:** `efcd701` — feat: admin platform settings with DB persistence
 **Repo:** https://github.com/serdarozerman-debug/Yetkinn.com
 
 ## Sayfa Envanteri (49 sayfa)
@@ -126,7 +126,8 @@ Yetkinn, Hiwell marketplace modelini baz alan Türkiye’nin ilk ICF odaklı ko�
 - `GET /api/admin/sessions` — Seans listesi
 - `GET /api/admin/payments` — Ödeme listesi
 - `GET /api/admin/reports` — Platform KPI raporları
-- `GET /api/admin/stats` — Özet istatistikler
+| `GET /api/admin/stats` | — Özet istatistikler
+| `GET/PATCH /api/admin/settings` | — Platform yapılandırması (komisyon, planlar, politikalar)
 
 ## Tüm Commit'ler
 
@@ -143,6 +144,7 @@ Yetkinn, Hiwell marketplace modelini baz alan Türkiye’nin ilk ICF odaklı ko�
 | `8383440` | fix: add [...nextauth] catch-all route — fixes /api/auth/session 404 |
 | `247d78f` | docs: rewrite tasks.md — full platform inventory |
 | `0578af7` | fix: admin panel buttons — all actions now functional |
+| `efcd701` | feat: admin platform settings with DB persistence — GET/PATCH API + UI |
 
 ## Progress
 
@@ -160,6 +162,7 @@ Yetkinn, Hiwell marketplace modelini baz alan Türkiye’nin ilk ICF odaklı ko�
 | Koç/mentor dashboard (6 sayfa) | ✓ Done | 1216b90 |
 | Admin paneli (7 sayfa) | ✓ Done | 1216b90 |
 | Admin panel butonları — tüm aksiyonlar | ✓ Done | 0578af7 |
+| Admin platform ayarları — DB persist | ✓ Done | efcd701 |
 | Kurumsal B2B (2 sayfa) | ✓ Done | 1216b90 |
 | Seans değerlendirme + AI analizi | ✓ Done | 1216b90 |
 | SSG / prerender uyumluluğu | ✓ Done | fd006e8 |
@@ -171,9 +174,10 @@ Bu grubun önceliği: mevcut sayfalardan çağrılan ama API'si olmayan işlevle
 
 | Görev | Öncelik | Durum | Notlar |
 |-------|---------|-------|--------|
-| `POST /api/reviews/[id]/respond` | 🔴 Kritik | ⏳ Bekliyor | `dashboard/reviews` sayfasında çağrılıyor, route yok |
-| `PATCH /api/users/me/password` | 🔴 Kritik | ⏳ Bekliyor | `dashboard/settings` şifre değiştirme route yok |
-| Admin settings sayfası | 🟡 Yüksek | ⏳ Bekliyor | Komisyon oranı, abonelik planları |
+| `POST /api/reviews/[id]/respond` | 🔴 Kritik | ✅ Tamamlandı | `dashboard/reviews` sayfasında çalışır durumda |
+| `PATCH /api/users/me/password` | 🔴 Kritik | ✅ Tamamlandı | `dashboard/settings` şifre değiştirme API hazır |
+| Admin settings sayfası | 🟡 Yüksek | ✅ Tamamlandı | Komisyon oranı, planlar, politikalar — DB persist |
+| Admin settings API backend | 🟡 Yüksek | ✅ Tamamlandı | GET/PATCH /api/admin/settings — tam yetki kontrolü |
 | Koç profil fotoğrafı yükleme | 🟡 Yüksek | ⏳ Bekliyor | S3 entegrasyonu gerekli |
 | Seans hatırlatma cron | 🟡 Yüksek | ⏳ Bekliyor | `lib/notifications` hazır, tetikleyici yok |
 | ICF PDF sertifika üretimi | 🟡 Yüksek | ⏳ Bekliyor | Buton var, PDF generation yok |
@@ -205,7 +209,7 @@ Bu grubun önceliği: mevcut sayfalardan çağrılan ama API'si olmayan işlevle
 | `typeRoots` | `apps/web/tsconfig.json` | Web app's own `node_modules/@types` takes precedence |
 | `serverExternalPackages` | `apps/web/next.config.ts` | Externalize Prisma from SSR bundle |
 | `packages/shared/tsconfig.json` | `packages/shared/tsconfig.json` | Scoped to own `src/` — no longer picks up web app files |
-| macOS duplicate files | `.gitignore` + deleted | Removed all `* 2.tsx/ts/js` Finder copies |
+| macOS duplicate files cleanup | `.gitignore` + deleted | Removed all `* 2.tsx/ts/js` Finder copies — build fix |
 | `useParams` null-safe | `book/page.tsx`, `analysis/page.tsx`, `review/page.tsx` | `params?.id ?? ""` pattern |
 | `useSearchParams` null-safe | `login/page.tsx`, `reset-password/page.tsx` | Optional chaining `searchParams?.get(...)` |
 
